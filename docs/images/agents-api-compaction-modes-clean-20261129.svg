@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="700" viewBox="0 0 1600 700" role="img"><title>Blocking과 Async Compaction의 실행 방식</title><style>text{font-family:"Malgun Gothic","Noto Sans KR",sans-serif}</style><rect width="1600" height="700" fill="#f7f5ef"/>
+<text x="40" y="49" font-size="38" fill="#142d36" font-weight="700" text-anchor="start" dominant-baseline="central">Compaction 실행 방식: Blocking과 Async</text>
+<text x="40" y="102" font-size="26" fill="#142d36" font-weight="700" text-anchor="start" dominant-baseline="central">기본 · async=false</text>
+<rect x="40" y="144" width="410" height="74" rx="14" fill="#e3edfc" stroke="none"/>
+<text x="245.0" y="181" font-size="26" fill="#255fb7" font-weight="700" text-anchor="middle" dominant-baseline="central">모델·작업 실행</text>
+<rect x="502" y="144" width="330" height="74" rx="14" fill="#fff0d9" stroke="none"/>
+<text x="667.0" y="181" font-size="26" fill="#b87718" font-weight="700" text-anchor="middle" dominant-baseline="central">Compaction</text>
+<rect x="884" y="144" width="676" height="74" rx="14" fill="#e3edfc" stroke="none"/>
+<text x="1222.0" y="181" font-size="26" fill="#255fb7" font-weight="700" text-anchor="middle" dominant-baseline="central">후속 실행 재개</text>
+<polyline points="458,181 494,181" stroke="#53666e" stroke-width="3" fill="none"/>
+<polygon points="494,181 485,176 485,186" fill="#53666e"/>
+<polyline points="840,181 876,181" stroke="#53666e" stroke-width="3" fill="none"/>
+<polygon points="876,181 867,176 867,186" fill="#53666e"/>
+<text x="800" y="260" font-size="25" fill="#53666e" font-weight="400" text-anchor="middle" dominant-baseline="central">압축이 끝난 뒤 후속 실행을 이어갑니다</text>
+<text x="40" y="341" font-size="26" fill="#142d36" font-weight="700" text-anchor="start" dominant-baseline="central">선택 · async=true</text>
+<rect x="40" y="380" width="1520" height="71" rx="14" fill="#e3edfc" stroke="none"/>
+<text x="800" y="416" font-size="27" fill="#255fb7" font-weight="700" text-anchor="middle" dominant-baseline="central">모델·작업 흐름</text>
+<rect x="570" y="473" width="450" height="65" rx="14" fill="#fff0d9" stroke="none"/>
+<text x="795" y="506" font-size="25" fill="#b87718" font-weight="700" text-anchor="middle" dominant-baseline="central">백그라운드 Compaction</text>
+<polyline points="40,575 1560,575" stroke="#53666e" stroke-width="3" fill="none"/>
+<polygon points="1560,575 1551,570 1551,580" fill="#53666e"/>
+<text x="800" y="624" font-size="24" fill="#53666e" font-weight="400" text-anchor="middle" dominant-baseline="central">async는 실행 방식 설정이며, 압축 임계값·알고리즘 교체 설정과 구분합니다</text>
+<text x="40" y="675" font-size="21" fill="#53666e" font-weight="400" text-anchor="start" dominant-baseline="central">기본값 false · 백그라운드 Compaction은 토큰 사용량을 늘릴 수 있습니다</text>
+</svg>
