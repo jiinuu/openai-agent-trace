@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1760" height="1160" viewBox="0 0 1760 1160" role="img" aria-labelledby="title desc">
+<title id="title">에이전트 세 계층과 관리 책임의 변화</title><desc id="desc">모델, 실행 관리, 관측의 세 계층을 같은 행에 두고 Responses API 기반 자체 하네스와 Agents API 관리형 하네스를 대비합니다. 사용자 정의 함수, 자체 환경, 추가 계측과 최종 평가는 개발자 책임으로 남습니다.</desc>
+<style>text{font-family:"Malgun Gothic","Noto Sans KR",sans-serif}</style>
+<rect width="1760" height="1160" fill="#f7f5ef"/>
+<text x="40" y="49" font-size="39" fill="#142d36" font-weight="700" text-anchor="start" dominant-baseline="central">에이전트의 세 계층 — 관리 책임은 어디로 옮겨갈까요?</text>
+<rect x="40" y="93" width="16" height="16" rx="3" fill="#eef1f4" stroke="none"/>
+<text x="68" y="101" font-size="22" fill="#53666e" font-weight="400" text-anchor="start" dominant-baseline="central">회색: 우리가 구성·운영</text>
+<rect x="416" y="93" width="16" height="16" rx="3" fill="#e3edfc" stroke="none"/>
+<text x="444" y="101" font-size="22" fill="#255fb7" font-weight="400" text-anchor="start" dominant-baseline="central">파랑: OpenAI가 제공·관리</text>
+<rect x="304" y="143" width="1416" height="57" rx="14" fill="#eef1f4" stroke="none"/>
+<text x="1012" y="172" font-size="25" fill="#142d36" font-weight="700" text-anchor="middle" dominant-baseline="central">우리의 공통 설정: 과제 · 지침 · 모델 · 도구 · 데이터 · 권한 · 예산</text>
+<text x="650" y="228" font-size="28" fill="#142d36" font-weight="700" text-anchor="middle" dominant-baseline="central">기존 · Responses API + 자체 하네스</text>
+<text x="1376" y="228" font-size="28" fill="#255fb7" font-weight="700" text-anchor="middle" dominant-baseline="central">변경 · Agents API 관리형 하네스</text>
+<rect x="304" y="267" width="688" height="112" rx="14" fill="#e3edfc" stroke="none"/>
+<text x="648" y="306" font-size="28" fill="#255fb7" font-weight="700" text-anchor="middle" dominant-baseline="central">OpenAI 모델</text>
+<text x="648" y="348" font-size="23" fill="#255fb7" font-weight="400" text-anchor="middle" dominant-baseline="central">추론 · 응답 · 다음 행동·도구 요청 생성</text>
+<rect x="1032" y="267" width="688" height="112" rx="14" fill="#e3edfc" stroke="none"/>
+<text x="1376" y="306" font-size="28" fill="#255fb7" font-weight="700" text-anchor="middle" dominant-baseline="central">OpenAI 모델</text>
+<text x="1376" y="348" font-size="23" fill="#255fb7" font-weight="400" text-anchor="middle" dominant-baseline="central">추론 · 응답 · 다음 행동·도구 요청 생성</text>
+<text x="40" y="306" font-size="27" fill="#142d36" font-weight="700" text-anchor="start" dominant-baseline="central">Model Layer</text>
+<text x="40" y="348" font-size="23" fill="#53666e" font-weight="400" text-anchor="start" dominant-baseline="central">모델의 추론·응답</text>
+<line x1="648" y1="386" x2="648" y2="420" stroke="#255fb7" stroke-width="3"/>
+<polygon points="648,420 643,411 653,411" fill="#255fb7"/>
+<polygon points="648,386 643,395 653,395" fill="#255fb7"/>
+<line x1="1376" y1="386" x2="1376" y2="420" stroke="#255fb7" stroke-width="3"/>
+<polygon points="1376,420 1371,411 1381,411" fill="#255fb7"/>
+<polygon points="1376,386 1371,395 1381,395" fill="#255fb7"/>
+<text x="40" y="466" font-size="25" fill="#142d36" font-weight="700" text-anchor="start" dominant-baseline="central">Orchestration</text>
+<text x="40" y="503" font-size="25" fill="#142d36" font-weight="700" text-anchor="start" dominant-baseline="central">Layer</text>
+<text x="40" y="546" font-size="23" fill="#53666e" font-weight="400" text-anchor="start" dominant-baseline="central">실행 흐름 관리</text>
+<rect x="304" y="428" width="688" height="320" rx="14" fill="#eef1f4" stroke="none"/>
+<text x="648" y="465" font-size="26" fill="#142d36" font-weight="700" text-anchor="middle" dominant-baseline="central">우리 Runner · 직접 연결한 제어 루프</text>
+<rect x="1032" y="428" width="688" height="320" rx="14" fill="#e3edfc" stroke="none"/>
+<text x="1376" y="465" font-size="26" fill="#255fb7" font-weight="700" text-anchor="middle" dominant-baseline="central">OpenAI가 관리하는 Codex 하네스</text>
+<rect x="326" y="500" width="316" height="66" rx="14" fill="#ffffff" stroke="none"/>
+<text x="484" y="533" font-size="23" fill="#142d36" font-weight="700" text-anchor="middle" dominant-baseline="central">계획·도구 연결</text>
+<rect x="654" y="500" width="316" height="66" rx="14" fill="#ffffff" stroke="none"/>
+<text x="812" y="533" font-size="23" fill="#142d36" font-weight="700" text-anchor="middle" dominant-baseline="central">상태·기억 관리</text>
+<rect x="326" y="580" width="316" height="66" rx="14" fill="#ffffff" stroke="none"/>
+<text x="484" y="613" font-size="23" fill="#142d36" font-weight="700" text-anchor="middle" dominant-baseline="central">오류·재시도</text>
+<rect x="654" y="580" width="316" height="66" rx="14" fill="#ffffff" stroke="none"/>
+<text x="812" y="613" font-size="23" fill="#142d36" font-weight="700" text-anchor="middle" dominant-baseline="central">종료·예산 제어</text>
+<rect x="326" y="676" width="644" height="48" rx="14" fill="#ffffff" stroke="none"/>
+<rect x="1054" y="500" width="316" height="66" rx="14" fill="#ffffff" stroke="none"/>
+<text x="1212" y="533" font-size="23" fill="#255fb7" font-weight="700" text-anchor="middle" dominant-baseline="central">세션·실행 반복</text>
+<rect x="1382" y="500" width="316" height="66" rx="14" fill="#ffffff" stroke="none"/>
+<text x="1540" y="533" font-size="23" fill="#255fb7" font-weight="700" text-anchor="middle" dominant-baseline="central">컨텍스트 압축</text>
+<rect x="1054" y="580" width="316" height="66" rx="14" fill="#ffffff" stroke="none"/>
+<text x="1212" y="613" font-size="23" fill="#255fb7" font-weight="700" text-anchor="middle" dominant-baseline="central">복구 지원</text>
+<rect x="1382" y="580" width="316" height="66" rx="14" fill="#ffffff" stroke="none"/>
+<text x="1540" y="613" font-size="23" fill="#255fb7" font-weight="700" text-anchor="middle" dominant-baseline="central">하위 에이전트(설정)</text>
+<rect x="1054" y="676" width="644" height="48" rx="14" fill="#ffffff" stroke="none"/>
+<text x="648" y="700" font-size="22" fill="#53666e" font-weight="400" text-anchor="middle" dominant-baseline="central">우리 실행기 · Python · 파일 · 외부 도구</text>
+<text x="1376" y="700" font-size="22" fill="#53666e" font-weight="400" text-anchor="middle" dominant-baseline="central">호스팅 환경 선택 / 자체 실행기는 우리가 운영</text>
+<line x1="648" y1="753" x2="648" y2="783" stroke="#255fb7" stroke-width="3"/>
+<polygon points="648,783 643,774 653,774" fill="#255fb7"/>
+<line x1="1376" y1="753" x2="1376" y2="783" stroke="#255fb7" stroke-width="3"/>
+<polygon points="1376,783 1371,774 1381,774" fill="#255fb7"/>
+<text x="40" y="834" font-size="25" fill="#142d36" font-weight="700" text-anchor="start" dominant-baseline="central">Observability</text>
+<text x="40" y="871" font-size="25" fill="#142d36" font-weight="700" text-anchor="start" dominant-baseline="central">Layer</text>
+<text x="40" y="915" font-size="23" fill="#53666e" font-weight="400" text-anchor="start" dominant-baseline="central">기록·추적·평가</text>
+<rect x="304" y="792" width="688" height="210" rx="14" fill="#eef1f4" stroke="none"/>
+<rect x="1032" y="792" width="688" height="210" rx="14" fill="#e3edfc" stroke="none"/>
+<text x="648" y="834" font-size="28" fill="#142d36" font-weight="700" text-anchor="middle" dominant-baseline="central">SDK 스팬 + 우리 계측</text>
+<text x="648" y="882" font-size="23" fill="#53666e" font-weight="400" text-anchor="middle" dominant-baseline="central">모델 · 실행 · 피드백 · 평가 로그</text>
+<text x="648" y="928" font-size="23" fill="#53666e" font-weight="400" text-anchor="middle" dominant-baseline="central">원본 수집 · ID 연결 · 저장을 직접 구성</text>
+<text x="1376" y="834" font-size="28" fill="#255fb7" font-weight="700" text-anchor="middle" dominant-baseline="central">기본 네이티브 트레이스</text>
+<text x="1376" y="882" font-size="23" fill="#255fb7" font-weight="400" text-anchor="middle" dominant-baseline="central">Session → Turn → Agent Span</text>
+<text x="1376" y="928" font-size="23" fill="#255fb7" font-weight="400" text-anchor="middle" dominant-baseline="central">Generation · Tool · Subagent 기록</text>
+<rect x="304" y="1026" width="1416" height="62" rx="14" fill="#eef1f4" stroke="none"/>
+<text x="1012" y="1057" font-size="23" fill="#142d36" font-weight="700" text-anchor="middle" dominant-baseline="central">우리에게 남는 일: 함수 구현 · 자체 환경 · 추가 계측 · 데이터·권한 · 최종 평가</text>
+<text x="40" y="1127" font-size="21" fill="#53666e" font-weight="400" text-anchor="start" dominant-baseline="central">사용자 정의 도구 반복의 개념도입니다. Responses도 내장 도구·상태 관리를 지원하며, 내부 CoT는 두 방식 모두 비공개입니다.</text>
+</svg>
