@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="810" viewBox="0 0 1440 810" role="img" aria-labelledby="title desc">
+<title id="title">Responses API와 Agents API의 실행 관리 비교</title>
+<desc id="desc">사용자 정의 도구를 반복 실행하는 예시. 왼쪽은 개발자가 루프를 연결하고 오른쪽은 OpenAI 관리형 하네스가 세션과 반복을 관리합니다. 하단은 세션, 턴, 모델 및 도구 스팬으로 구성되는 공개 관측 계층입니다.</desc>
+<style>text{font-family:"Malgun Gothic","Noto Sans KR",sans-serif}</style>
+<rect width="1440" height="810" fill="#f7f5ef"/>
+<text x="48" y="54" fill="#142d36" font-size="38" font-weight="700" text-anchor="start" dominant-baseline="central">차이는 반복 실행을 누가 관리하느냐입니다</text>
+<rect x="48" y="101" width="16" height="16" rx="3" fill="#e1e5e9" stroke="none"/>
+<text x="75" y="109" fill="#52646d" font-size="21" font-weight="400" text-anchor="start" dominant-baseline="central">개발자 구성·실행 환경</text>
+<rect x="408" y="101" width="16" height="16" rx="3" fill="#dce8fb" stroke="none"/>
+<text x="435" y="109" fill="#245db4" font-size="21" font-weight="400" text-anchor="start" dominant-baseline="central">OpenAI 모델·관리형 하네스</text>
+<rect x="48" y="153" width="648" height="423" rx="14" fill="#ffffff" stroke="#d7dfe2"/>
+<rect x="744" y="153" width="648" height="423" rx="14" fill="#ffffff" stroke="#d7dfe2"/>
+<text x="372" y="190" fill="#142d36" font-size="25" font-weight="700" text-anchor="middle" dominant-baseline="central">Responses API 기반 사용자 정의 에이전트</text>
+<text x="1068" y="190" fill="#142d36" font-size="29" font-weight="700" text-anchor="middle" dominant-baseline="central">Agents API</text>
+<rect x="80" y="230" width="584" height="60" rx="14" fill="#f0f2f4" stroke="none"/>
+<text x="372" y="260" fill="#142d36" font-size="24" font-weight="700" text-anchor="middle" dominant-baseline="central">우리 애플리케이션</text>
+<line x1="372" y1="294" x2="372" y2="310" stroke="#52646d" stroke-width="3"/>
+<polygon points="372,310 367,301 377,301" fill="#52646d"/>
+<rect x="80" y="314" width="584" height="60" rx="14" fill="#e5eefc" stroke="none"/>
+<text x="372" y="344" fill="#245db4" font-size="24" font-weight="700" text-anchor="middle" dominant-baseline="central">모델 호출 · Responses API</text>
+<line x1="372" y1="378" x2="372" y2="394" stroke="#52646d" stroke-width="3"/>
+<polygon points="372,394 367,385 377,385" fill="#52646d"/>
+<rect x="80" y="398" width="584" height="60" rx="14" fill="#f0f2f4" stroke="none"/>
+<text x="372" y="428" fill="#142d36" font-size="24" font-weight="700" text-anchor="middle" dominant-baseline="central">사용자 정의 도구 실행</text>
+<line x1="372" y1="462" x2="372" y2="478" stroke="#52646d" stroke-width="3"/>
+<polygon points="372,478 367,469 377,469" fill="#52646d"/>
+<rect x="80" y="482" width="584" height="60" rx="14" fill="#f0f2f4" stroke="none"/>
+<text x="372" y="512" fill="#142d36" font-size="24" font-weight="700" text-anchor="middle" dominant-baseline="central">상태 저장 · 오류 전달 · 다음 호출</text>
+<rect x="776" y="230" width="584" height="60" rx="14" fill="#f0f2f4" stroke="none"/>
+<text x="1068" y="260" fill="#142d36" font-size="24" font-weight="700" text-anchor="middle" dominant-baseline="central">작업 · 지침 · 도구 · 환경 설정</text>
+<line x1="1068" y1="294" x2="1068" y2="310" stroke="#52646d" stroke-width="3"/>
+<polygon points="1068,310 1063,301 1073,301" fill="#52646d"/>
+<rect x="776" y="314" width="584" height="228" rx="14" fill="#e5eefc" stroke="none"/>
+<text x="1068" y="351" fill="#245db4" font-size="27" font-weight="700" text-anchor="middle" dominant-baseline="central">OpenAI 관리형 하네스</text>
+<text x="1068" y="401" fill="#245db4" font-size="24" font-weight="400" text-anchor="middle" dominant-baseline="central">모델 호출 ↔ 도구 요청·결과 연결</text>
+<text x="1068" y="448" fill="#245db4" font-size="23" font-weight="400" text-anchor="middle" dominant-baseline="central">세션 · 컨텍스트 · 반복 · 복구 지원</text>
+<text x="1068" y="504" fill="#52646d" font-size="20" font-weight="400" text-anchor="middle" dominant-baseline="central">실행 환경: OpenAI 호스팅 또는 자체 환경</text>
+<rect x="48" y="616" width="1344" height="74" rx="14" fill="#183b49" stroke="none"/>
+<text x="720" y="653" fill="#ffffff" font-size="26" font-weight="700" text-anchor="middle" dominant-baseline="central">Agents API 실행 기록  |  Session → Turn → 모델·도구 Span</text>
+<text x="720" y="730" fill="#52646d" font-size="23" font-weight="400" text-anchor="middle" dominant-baseline="central">기록된 입출력 · 사용량 · 명령 · 산출물 확인  /  내부 CoT는 비공개</text>
+<text x="48" y="782" fill="#52646d" font-size="20" font-weight="400" text-anchor="start" dominant-baseline="central">사용자 정의 도구 반복 예시입니다. Responses API도 내장 도구·대화 상태 관리를 지원합니다.</text>
+</svg>
