@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="440" viewBox="0 0 1600 440" role="img"><title>트레이스에서 하네스 설정 검증으로 이어지는 제안 흐름</title><style>text{font-family:"Malgun Gothic","Noto Sans KR",sans-serif}</style><rect width="1600" height="440" fill="#f7f5ef"/>
+<text x="40" y="47" font-size="36" fill="#142d36" font-weight="700" text-anchor="start" dominant-baseline="central">우리 프로젝트의 적용 방향: 기록 → 개입 → 재실행 → 평가</text>
+<text x="40" y="94" font-size="22" fill="#53666e" font-weight="400" text-anchor="start" dominant-baseline="central">후속 실험의 제안 흐름이며, 성능 개선이 검증됐다는 뜻은 아닙니다</text>
+<rect x="40" y="151" width="280" height="110" rx="14" fill="#ffffff" stroke="#d9e0e3"/>
+<text x="180" y="185" font-size="26" fill="#142d36" font-weight="700" text-anchor="middle" dominant-baseline="central">Trace 수집</text>
+<text x="180" y="228" font-size="23" fill="#53666e" font-weight="400" text-anchor="middle" dominant-baseline="central">실패·경로 관측</text>
+<polyline points="324,206 345,206" stroke="#255fb7" stroke-width="3" fill="none"/>
+<polygon points="345,206 336,201 336,211" fill="#255fb7"/>
+<rect x="350" y="151" width="280" height="110" rx="14" fill="#ffffff" stroke="#d9e0e3"/>
+<text x="490" y="185" font-size="26" fill="#142d36" font-weight="700" text-anchor="middle" dominant-baseline="central">원인 후보 정의</text>
+<text x="490" y="228" font-size="23" fill="#53666e" font-weight="400" text-anchor="middle" dominant-baseline="central">근거·대안 구분</text>
+<polyline points="634,206 655,206" stroke="#255fb7" stroke-width="3" fill="none"/>
+<polygon points="655,206 646,201 646,211" fill="#255fb7"/>
+<rect x="660" y="151" width="280" height="110" rx="14" fill="#ffffff" stroke="#d9e0e3"/>
+<text x="800" y="185" font-size="26" fill="#142d36" font-weight="700" text-anchor="middle" dominant-baseline="central">설정·정책 변경</text>
+<text x="800" y="228" font-size="23" fill="#53666e" font-weight="400" text-anchor="middle" dominant-baseline="central">관리형 / 자체</text>
+<polyline points="944,206 965,206" stroke="#255fb7" stroke-width="3" fill="none"/>
+<polygon points="965,206 956,201 956,211" fill="#255fb7"/>
+<rect x="970" y="151" width="280" height="110" rx="14" fill="#ffffff" stroke="#d9e0e3"/>
+<text x="1110" y="185" font-size="26" fill="#142d36" font-weight="700" text-anchor="middle" dominant-baseline="central">동일 과제 재실행</text>
+<text x="1110" y="228" font-size="23" fill="#53666e" font-weight="400" text-anchor="middle" dominant-baseline="central">통제 조건 유지</text>
+<polyline points="1254,206 1275,206" stroke="#255fb7" stroke-width="3" fill="none"/>
+<polygon points="1275,206 1266,201 1266,211" fill="#255fb7"/>
+<rect x="1280" y="151" width="280" height="110" rx="14" fill="#ffffff" stroke="#d9e0e3"/>
+<text x="1420" y="185" font-size="26" fill="#142d36" font-weight="700" text-anchor="middle" dominant-baseline="central">결과 평가</text>
+<text x="1420" y="228" font-size="23" fill="#53666e" font-weight="400" text-anchor="middle" dominant-baseline="central">점수·완료율·비용</text>
+<polyline points="1420,269 1420,319 180,319 180,269" stroke="#255fb7" stroke-width="3" fill="none"/>
+<polygon points="180,269 175,278 185,278" fill="#255fb7"/>
+<rect x="468" y="299" width="665" height="40" rx="14" fill="#f7f5ef" stroke="none"/>
+<text x="800" y="319" font-size="22" fill="#255fb7" font-weight="700" text-anchor="middle" dominant-baseline="central">개선 여부를 확인하고 가설·설정을 다시 검토</text>
+<text x="800" y="400" font-size="24" fill="#53666e" font-weight="400" text-anchor="middle" dominant-baseline="central">관리형 Agents API: 공개 설정 최적화  /  자체 하네스: 외부 실행 알고리즘까지 비교</text>
+</svg>
