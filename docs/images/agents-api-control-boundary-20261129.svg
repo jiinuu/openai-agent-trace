@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img"><title>개발자 설정과 OpenAI 관리형 하네스의 제어 경계</title><style>text{font-family:"Malgun Gothic","Noto Sans KR",sans-serif}</style><rect width="1600" height="900" fill="#f7f5ef"/>
+<text x="40" y="48" font-size="38" fill="#142d36" font-weight="700" text-anchor="start" dominant-baseline="central">설정할 수 있는 것과 내부 정책의 교체는 다릅니다</text>
+<text x="40" y="96" font-size="23" fill="#53666e" font-weight="400" text-anchor="start" dominant-baseline="central">참고 대화의 마지막 답변을 공개 API 명세로 대조해 재구성한 개념도</text>
+<rect x="40" y="142" width="720" height="580" rx="14" fill="#edf0f3" stroke="none"/>
+<rect x="840" y="142" width="720" height="580" rx="14" fill="#e3edfc" stroke="none"/>
+<text x="400" y="185" font-size="30" fill="#142d36" font-weight="700" text-anchor="middle" dominant-baseline="central">개발자 제어 영역</text>
+<text x="1200" y="185" font-size="28" fill="#255fb7" font-weight="700" text-anchor="middle" dominant-baseline="central">OpenAI Managed Codex Harness</text>
+<rect x="64" y="231" width="672" height="58" rx="14" fill="#ffffff" stroke="none"/>
+<text x="400" y="260" font-size="25" fill="#142d36" font-weight="700" text-anchor="middle" dominant-baseline="central">모델 및 Reasoning Effort</text>
+<rect x="864" y="231" width="672" height="58" rx="14" fill="#ffffff" stroke="none"/>
+<text x="1200" y="260" font-size="25" fill="#255fb7" font-weight="700" text-anchor="middle" dominant-baseline="central">Agent Loop 실행 알고리즘</text>
+<rect x="64" y="308" width="672" height="58" rx="14" fill="#ffffff" stroke="none"/>
+<text x="400" y="337" font-size="25" fill="#142d36" font-weight="700" text-anchor="middle" dominant-baseline="central">추가 지침 및 도구</text>
+<rect x="864" y="308" width="672" height="58" rx="14" fill="#ffffff" stroke="none"/>
+<text x="1200" y="337" font-size="25" fill="#255fb7" font-weight="700" text-anchor="middle" dominant-baseline="central">Compaction 내부 알고리즘</text>
+<rect x="64" y="385" width="672" height="58" rx="14" fill="#ffffff" stroke="none"/>
+<text x="400" y="414" font-size="25" fill="#142d36" font-weight="700" text-anchor="middle" dominant-baseline="central">하위 에이전트 동시 실행 수</text>
+<rect x="864" y="385" width="672" height="58" rx="14" fill="#ffffff" stroke="none"/>
+<text x="1200" y="414" font-size="25" fill="#255fb7" font-weight="700" text-anchor="middle" dominant-baseline="central">Compaction 발생 임계값</text>
+<rect x="64" y="462" width="672" height="58" rx="14" fill="#ffffff" stroke="none"/>
+<text x="400" y="491" font-size="25" fill="#142d36" font-weight="700" text-anchor="middle" dominant-baseline="central">Compaction 실행 방식</text>
+<rect x="864" y="462" width="672" height="58" rx="14" fill="#ffffff" stroke="none"/>
+<text x="1200" y="491" font-size="25" fill="#255fb7" font-weight="700" text-anchor="middle" dominant-baseline="central">내부 컨텍스트 구성 정책</text>
+<rect x="64" y="539" width="672" height="58" rx="14" fill="#ffffff" stroke="none"/>
+<text x="400" y="568" font-size="25" fill="#142d36" font-weight="700" text-anchor="middle" dominant-baseline="central">Sandbox 및 실행 환경</text>
+<rect x="864" y="539" width="672" height="58" rx="14" fill="#ffffff" stroke="none"/>
+<text x="1200" y="568" font-size="25" fill="#255fb7" font-weight="700" text-anchor="middle" dominant-baseline="central">내부 오류 복구 정책</text>
+<rect x="64" y="616" width="672" height="58" rx="14" fill="#ffffff" stroke="none"/>
+<text x="400" y="645" font-size="25" fill="#142d36" font-weight="700" text-anchor="middle" dominant-baseline="central">공개 API 설정값 전달</text>
+<rect x="864" y="616" width="672" height="58" rx="14" fill="#ffffff" stroke="none"/>
+<text x="1200" y="645" font-size="25" fill="#255fb7" font-weight="700" text-anchor="middle" dominant-baseline="central">에이전트 스케줄링 로직</text>
+<polyline points="768,432 832,432" stroke="#255fb7" stroke-width="3" fill="none"/>
+<polygon points="832,432 823,427 823,437" fill="#255fb7"/>
+<text x="800" y="394" font-size="18" fill="#255fb7" font-weight="700" text-anchor="middle" dominant-baseline="central">설정값</text>
+<rect x="40" y="752" width="1520" height="66" rx="14" fill="#183b49" stroke="none"/>
+<text x="800" y="785" font-size="26" fill="#ffffff" font-weight="700" text-anchor="middle" dominant-baseline="central">내부 정책을 직접 교체·수정하는 공개 인터페이스는 확인되지 않았습니다</text>
+<text x="40" y="859" font-size="21" fill="#53666e" font-weight="400" text-anchor="start" dominant-baseline="central">2026-11-29 공개 명세 기준 · 설정 변경과 알고리즘 교체 구분 · 원본 대화 화면 캡처가 아닌 재구성 그림</text>
+</svg>
