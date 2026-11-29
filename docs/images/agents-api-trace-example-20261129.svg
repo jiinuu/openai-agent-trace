@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1760" height="980" viewBox="0 0 1760 980" role="img" aria-labelledby="title desc">
+<title id="title">가상 에이전트 타임라인과 외부 트레이스 수집 흐름</title><desc id="desc">실제 API 캡처가 아닌 합성 예시입니다. 12초 동안 세 번의 모델 호출과 Python 오류 한 번, 수정 뒤 재실행을 표시합니다. 하단은 Trace Export에서 수집, 저장, 분석과 대시보드로 이어지는 제안 흐름입니다.</desc>
+<style>text{font-family:"Malgun Gothic","Noto Sans KR",sans-serif}</style>
+<rect width="1760" height="980" fill="#f7f5ef"/>
+<text x="40" y="48" font-size="39" fill="#142d36" font-weight="700" text-anchor="start" dominant-baseline="central">실행 기록은 어떻게 읽고, 외부로 가져올까요?</text>
+<text x="40" y="96" font-size="24" fill="#ba3b42" font-weight="700" text-anchor="start" dominant-baseline="central">가상 예시 · 실제 API 응답·화면 캡처가 아닙니다</text>
+<rect x="40" y="136" width="530" height="60" rx="14" fill="#ffffff" stroke="#d9e0e3"/>
+<text x="305.0" y="166" font-size="26" fill="#142d36" font-weight="700" text-anchor="middle" dominant-baseline="central">전체 12.0초</text>
+<rect x="610" y="136" width="530" height="60" rx="14" fill="#ffffff" stroke="#d9e0e3"/>
+<text x="875.0" y="166" font-size="26" fill="#142d36" font-weight="700" text-anchor="middle" dominant-baseline="central">모델 호출 3회</text>
+<rect x="1180" y="136" width="540" height="60" rx="14" fill="#ffffff" stroke="#d9e0e3"/>
+<text x="1450.0" y="166" font-size="26" fill="#142d36" font-weight="700" text-anchor="middle" dominant-baseline="central">도구 오류 1회</text>
+<rect x="40" y="228" width="372" height="399" rx="14" fill="#ffffff" stroke="#d9e0e3"/>
+<text x="64" y="266" font-size="26" fill="#142d36" font-weight="700" text-anchor="start" dominant-baseline="central">Session 001</text>
+<text x="64" y="318" font-size="23" fill="#53666e" font-weight="400" text-anchor="start" dominant-baseline="central">└ Turn 1 · 독성 분석</text>
+<text x="64" y="370" font-size="23" fill="#53666e" font-weight="400" text-anchor="start" dominant-baseline="central">   └ Root Agent</text>
+<text x="64" y="424" font-size="23" fill="#53666e" font-weight="400" text-anchor="start" dominant-baseline="central">      ├ Generation</text>
+<text x="64" y="476" font-size="23" fill="#53666e" font-weight="400" text-anchor="start" dominant-baseline="central">      ├ Tool</text>
+<text x="64" y="528" font-size="23" fill="#53666e" font-weight="400" text-anchor="start" dominant-baseline="central">      └ 수정·후속 실행</text>
+<text x="64" y="590" font-size="22" fill="#53666e" font-weight="400" text-anchor="start" dominant-baseline="central">Turn 2 · 추가 검증 가능</text>
+<rect x="448" y="228" width="1272" height="399" rx="14" fill="#ffffff" stroke="#d9e0e3"/>
+<line x1="778.0" y1="283" x2="778.0" y2="610" stroke="#e5e9ed" stroke-width="3"/>
+<text x="778.0" y="259" font-size="20" fill="#53666e" font-weight="400" text-anchor="middle" dominant-baseline="central">0s</text>
+<line x1="1004.5" y1="283" x2="1004.5" y2="610" stroke="#e5e9ed" stroke-width="3"/>
+<text x="1004.5" y="259" font-size="20" fill="#53666e" font-weight="400" text-anchor="middle" dominant-baseline="central">3s</text>
+<line x1="1231.0" y1="283" x2="1231.0" y2="610" stroke="#e5e9ed" stroke-width="3"/>
+<text x="1231.0" y="259" font-size="20" fill="#53666e" font-weight="400" text-anchor="middle" dominant-baseline="central">6s</text>
+<line x1="1457.5" y1="283" x2="1457.5" y2="610" stroke="#e5e9ed" stroke-width="3"/>
+<text x="1457.5" y="259" font-size="20" fill="#53666e" font-weight="400" text-anchor="middle" dominant-baseline="central">9s</text>
+<line x1="1684.0" y1="283" x2="1684.0" y2="610" stroke="#e5e9ed" stroke-width="3"/>
+<text x="1684.0" y="259" font-size="20" fill="#53666e" font-weight="400" text-anchor="middle" dominant-baseline="central">12s</text>
+<text x="472" y="303" font-size="22" fill="#142d36" font-weight="400" text-anchor="start" dominant-baseline="central">Root Agent</text>
+<rect x="778.0" y="290" width="906.0" height="26" rx="6" fill="#b2c3d6" stroke="none"/>
+<text x="472" y="348" font-size="22" fill="#142d36" font-weight="400" text-anchor="start" dominant-baseline="central">Generation 1</text>
+<rect x="778.0" y="335" width="151.0" height="26" rx="6" fill="#255fb7" stroke="none"/>
+<text x="472" y="393" font-size="22" fill="#142d36" font-weight="400" text-anchor="start" dominant-baseline="central">Search Tool</text>
+<rect x="929.0" y="380" width="151.0" height="26" rx="6" fill="#8b9bab" stroke="none"/>
+<text x="472" y="438" font-size="22" fill="#ba3b42" font-weight="400" text-anchor="start" dominant-baseline="central">Python Tool · 오류</text>
+<rect x="1080.0" y="425" width="75.5" height="26" rx="6" fill="#ba3b42" stroke="none"/>
+<text x="472" y="483" font-size="22" fill="#142d36" font-weight="400" text-anchor="start" dominant-baseline="central">Generation 2</text>
+<rect x="1155.5" y="470" width="151.0" height="26" rx="6" fill="#255fb7" stroke="none"/>
+<text x="472" y="528" font-size="22" fill="#142d36" font-weight="400" text-anchor="start" dominant-baseline="central">Python · 재실행</text>
+<rect x="1306.5" y="515" width="226.5" height="26" rx="6" fill="#8b9bab" stroke="none"/>
+<text x="472" y="573" font-size="22" fill="#142d36" font-weight="400" text-anchor="start" dominant-baseline="central">Generation 3</text>
+<rect x="1533.0" y="560" width="151.0" height="26" rx="6" fill="#255fb7" stroke="none"/>
+<rect x="40" y="653" width="1680" height="66" rx="14" fill="#e3edfc" stroke="none"/>
+<text x="880" y="686" font-size="25" fill="#255fb7" font-weight="700" text-anchor="middle" dominant-baseline="central">선택한 예시 Span: Generation 3  |  10–12초  |  입력: 분석 결과  →  출력: 최종 보고서</text>
+<text x="40" y="766" font-size="26" fill="#142d36" font-weight="700" text-anchor="start" dominant-baseline="central">외부 수집: 이벤트 스트림으로 진행 관측 + 완료한 턴의 Trace Export 조회</text>
+<rect x="40" y="807" width="260" height="90" rx="14" fill="#ffffff" stroke="#d9e0e3"/>
+<text x="170" y="837" font-size="23" fill="#142d36" font-weight="700" text-anchor="middle" dominant-baseline="central">Agents API</text>
+<text x="170" y="872" font-size="21" fill="#53666e" font-weight="400" text-anchor="middle" dominant-baseline="central">에이전트 실행</text>
+<line x1="304" y1="852" x2="320" y2="852" stroke="#255fb7" stroke-width="3"/>
+<polygon points="320,852 311,847 311,857" fill="#255fb7"/>
+<rect x="324" y="807" width="260" height="90" rx="14" fill="#ffffff" stroke="#d9e0e3"/>
+<text x="454" y="837" font-size="23" fill="#142d36" font-weight="700" text-anchor="middle" dominant-baseline="central">Trace Export</text>
+<text x="454" y="872" font-size="21" fill="#53666e" font-weight="400" text-anchor="middle" dominant-baseline="central">OTLP 포함 페이지</text>
+<line x1="588" y1="852" x2="604" y2="852" stroke="#255fb7" stroke-width="3"/>
+<polygon points="604,852 595,847 595,857" fill="#255fb7"/>
+<rect x="608" y="807" width="260" height="90" rx="14" fill="#ffffff" stroke="#d9e0e3"/>
+<text x="738" y="837" font-size="23" fill="#142d36" font-weight="700" text-anchor="middle" dominant-baseline="central">Collector / Parser</text>
+<text x="738" y="872" font-size="21" fill="#53666e" font-weight="400" text-anchor="middle" dominant-baseline="central">공통 형식 변환</text>
+<line x1="872" y1="852" x2="888" y2="852" stroke="#255fb7" stroke-width="3"/>
+<polygon points="888,852 879,847 879,857" fill="#255fb7"/>
+<rect x="892" y="807" width="260" height="90" rx="14" fill="#ffffff" stroke="#d9e0e3"/>
+<text x="1022" y="837" font-size="23" fill="#142d36" font-weight="700" text-anchor="middle" dominant-baseline="central">Trace DB</text>
+<text x="1022" y="872" font-size="21" fill="#53666e" font-weight="400" text-anchor="middle" dominant-baseline="central">이력 저장</text>
+<line x1="1156" y1="852" x2="1172" y2="852" stroke="#255fb7" stroke-width="3"/>
+<polygon points="1172,852 1163,847 1163,857" fill="#255fb7"/>
+<rect x="1176" y="807" width="260" height="90" rx="14" fill="#ffffff" stroke="#d9e0e3"/>
+<text x="1306" y="837" font-size="23" fill="#142d36" font-weight="700" text-anchor="middle" dominant-baseline="central">Analysis</text>
+<text x="1306" y="872" font-size="21" fill="#53666e" font-weight="400" text-anchor="middle" dominant-baseline="central">실패·경로 분석</text>
+<line x1="1440" y1="852" x2="1456" y2="852" stroke="#255fb7" stroke-width="3"/>
+<polygon points="1456,852 1447,847 1447,857" fill="#255fb7"/>
+<rect x="1460" y="807" width="260" height="90" rx="14" fill="#ffffff" stroke="#d9e0e3"/>
+<text x="1590" y="837" font-size="23" fill="#142d36" font-weight="700" text-anchor="middle" dominant-baseline="central">Dashboard</text>
+<text x="1590" y="872" font-size="21" fill="#53666e" font-weight="400" text-anchor="middle" dominant-baseline="central">조회·디버깅</text>
+<text x="40" y="946" font-size="23" fill="#53666e" font-weight="400" text-anchor="start" dominant-baseline="central">Export는 자동 푸시가 아닙니다. 권한·페이지 조회·수집기·저장·분석은 별도로 연결해야 합니다.</text>
+</svg>
