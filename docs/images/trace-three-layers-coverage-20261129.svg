@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1560" height="1080" viewBox="0 0 1560 1080" role="img" aria-labelledby="title desc">
+<title id="title">세 계층과 기존·확장 트레이스의 관계</title>
+<desc id="desc">같은 위치의 Model, Orchestration, Observability 계층과 관측 지점을 유지합니다. 초록색 B는 SDK 기본 관측, 빨간색 E는 추가 계측 및 연결, X1 내부 CoT는 관측 불가입니다.</desc>
+<style>text{font-family:"Malgun Gothic","Noto Sans KR",sans-serif}</style>
+<rect width="1560" height="1080" fill="#f7f5ef"/>
+<text x="42" y="49" fill="#142d36" font-size="37" font-weight="700" text-anchor="start" dominant-baseline="central">같은 구조에서 기존 범위와 확장을 구분합니다</text>
+<text x="42" y="96" fill="#52666b" font-size="23" font-weight="400" text-anchor="start" dominant-baseline="central">위 두 계층의 일을 아래 관측 계층에서 기록·연결합니다. 상자의 색은 관측 경로를 뜻합니다.</text>
+<rect x="42" y="133" width="18" height="18" rx="4" fill="#e9f5ed" stroke="#24724b" stroke-width="2"/>
+<text x="70" y="142" fill="#24724b" font-size="22" font-weight="400" text-anchor="start" dominant-baseline="central">초록 B · 기존 SDK 기본 관측</text>
+<rect x="505" y="133" width="18" height="18" rx="4" fill="#fff0ed" stroke="#b83832" stroke-width="2"/>
+<text x="533" y="142" fill="#b83832" font-size="22" font-weight="400" text-anchor="start" dominant-baseline="central">빨강 E · 추가 계측·연결·저장</text>
+<text x="1090" y="142" fill="#52666b" font-size="21" font-weight="400" text-anchor="start" dominant-baseline="central">회색 X1 · 내부 CoT 관측 불가</text>
+<rect x="36" y="185" width="1488" height="225" rx="12" fill="#fffefd" stroke="#d5dddf" stroke-width="1"/>
+<text x="58" y="263" fill="#142d36" font-size="25" font-weight="700" text-anchor="start" dominant-baseline="central">Model Layer</text>
+<text x="58" y="305" fill="#52666b" font-size="21" font-weight="400" text-anchor="start" dominant-baseline="central">추론과 응답 생성</text>
+<rect x="36" y="438" width="1488" height="248" rx="12" fill="#fffefd" stroke="#d5dddf" stroke-width="1"/>
+<text x="58" y="516" fill="#142d36" font-size="25" font-weight="700" text-anchor="start" dominant-baseline="central">Orchestration Layer</text>
+<text x="58" y="558" fill="#52666b" font-size="21" font-weight="400" text-anchor="start" dominant-baseline="central">선택·반복·상태·오류 대응</text>
+<rect x="36" y="716" width="1488" height="250" rx="12" fill="#fffefd" stroke="#b83832" stroke-width="2"/>
+<text x="58" y="794" fill="#142d36" font-size="25" font-weight="700" text-anchor="start" dominant-baseline="central">Observability Layer</text>
+<text x="58" y="836" fill="#52666b" font-size="21" font-weight="400" text-anchor="start" dominant-baseline="central">기록·추적·평가</text>
+<text x="58" y="897" fill="#b83832" font-size="22" font-weight="700" text-anchor="start" dominant-baseline="central">현재 = 기존 + 확장</text>
+<text x="350" y="457" fill="#52666b" font-size="20" font-weight="400" text-anchor="start" dominant-baseline="central">계획 → 도구 선택 → 실행 → 피드백 → 다음 행동</text>
+<rect x="350" y="270" width="300" height="112" rx="10" fill="#f0f2f3" stroke="#ced7da" stroke-width="2"/>
+<text x="366" y="292" fill="#142d36" font-size="17" font-weight="700" text-anchor="start" dominant-baseline="central">X1 · 미공개</text>
+<text x="500.0" y="325" fill="#142d36" font-size="25" font-weight="700" text-anchor="middle" dominant-baseline="central">모델: 추론·생성</text>
+<text x="500.0" y="358" fill="#52666b" font-size="18" font-weight="400" text-anchor="middle" dominant-baseline="central">내부 CoT 원문은 비공개</text>
+<rect x="680" y="270" width="360" height="112" rx="10" fill="#e9f5ed" stroke="#24724b" stroke-width="2"/>
+<text x="696" y="292" fill="#24724b" font-size="17" font-weight="700" text-anchor="start" dominant-baseline="central">B1 · 기존</text>
+<text x="860.0" y="325" fill="#24724b" font-size="25" font-weight="700" text-anchor="middle" dominant-baseline="central">공개 입출력·사용량</text>
+<text x="860.0" y="358" fill="#52666b" font-size="18" font-weight="400" text-anchor="middle" dominant-baseline="central">generation span · 모델 응답</text>
+<rect x="1070" y="270" width="430" height="112" rx="10" fill="#fff0ed" stroke="#b83832" stroke-width="2"/>
+<text x="1086" y="292" fill="#b83832" font-size="17" font-weight="700" text-anchor="start" dominant-baseline="central">E1 · 추가</text>
+<text x="1285.0" y="325" fill="#b83832" font-size="25" font-weight="700" text-anchor="middle" dominant-baseline="central">HTTP 시도·SSE 원본</text>
+<text x="1285.0" y="358" fill="#52666b" font-size="18" font-weight="400" text-anchor="middle" dominant-baseline="central">전송·수신 · 순서·누락 검사</text>
+<rect x="350" y="551" width="300" height="112" rx="10" fill="#e9f5ed" stroke="#24724b" stroke-width="2"/>
+<text x="366" y="573" fill="#24724b" font-size="17" font-weight="700" text-anchor="start" dominant-baseline="central">B2 · 기존</text>
+<text x="500.0" y="606" fill="#24724b" font-size="25" font-weight="700" text-anchor="middle" dominant-baseline="central">실행 스팬</text>
+<text x="500.0" y="639" fill="#52666b" font-size="18" font-weight="400" text-anchor="middle" dominant-baseline="central">등록 도구 · 부모·시간</text>
+<rect x="680" y="551" width="360" height="112" rx="10" fill="#fff0ed" stroke="#b83832" stroke-width="2"/>
+<text x="696" y="573" fill="#b83832" font-size="17" font-weight="700" text-anchor="start" dominant-baseline="central">E2 · 추가</text>
+<text x="860.0" y="606" fill="#b83832" font-size="25" font-weight="700" text-anchor="middle" dominant-baseline="central">외부 Python 입출력</text>
+<text x="860.0" y="639" fill="#52666b" font-size="18" font-weight="400" text-anchor="middle" dominant-baseline="central">코드 · stdout/stderr · 자원</text>
+<rect x="1070" y="551" width="430" height="112" rx="10" fill="#fff0ed" stroke="#b83832" stroke-width="2"/>
+<text x="1086" y="573" fill="#b83832" font-size="17" font-weight="700" text-anchor="start" dominant-baseline="central">E3 · 추가</text>
+<text x="1285.0" y="606" fill="#b83832" font-size="25" font-weight="700" text-anchor="middle" dominant-baseline="central">결과 → 후속 요청</text>
+<text x="1285.0" y="639" fill="#52666b" font-size="18" font-weight="400" text-anchor="middle" dominant-baseline="central">첨부 ID·해시 · 실제 입력 대조</text>
+<rect x="350" y="801" width="300" height="136" rx="10" fill="#e9f5ed" stroke="#24724b" stroke-width="2"/>
+<text x="366" y="823" fill="#24724b" font-size="17" font-weight="700" text-anchor="start" dominant-baseline="central">B3 · 기존</text>
+<text x="500.0" y="856" fill="#24724b" font-size="25" font-weight="700" text-anchor="middle" dominant-baseline="central">SDK 수집·연결</text>
+<text x="500.0" y="889" fill="#52666b" font-size="18" font-weight="400" text-anchor="middle" dominant-baseline="central">trace / span · 수신 확인</text>
+<rect x="680" y="801" width="360" height="136" rx="10" fill="#fff0ed" stroke="#b83832" stroke-width="2"/>
+<text x="696" y="823" fill="#b83832" font-size="17" font-weight="700" text-anchor="start" dominant-baseline="central">E4 · 추가</text>
+<text x="860.0" y="856" fill="#b83832" font-size="25" font-weight="700" text-anchor="middle" dominant-baseline="central">제출·평가 연결</text>
+<text x="860.0" y="889" fill="#52666b" font-size="18" font-weight="400" text-anchor="middle" dominant-baseline="central">코드·파일 해시 · 검사·채점</text>
+<rect x="1070" y="801" width="430" height="136" rx="10" fill="#fff0ed" stroke="#b83832" stroke-width="2"/>
+<text x="1086" y="823" fill="#b83832" font-size="17" font-weight="700" text-anchor="start" dominant-baseline="central">E5 · 추가</text>
+<text x="1285.0" y="856" fill="#b83832" font-size="25" font-weight="700" text-anchor="middle" dominant-baseline="central">추가 저장·조회</text>
+<text x="1285.0" y="889" fill="#52666b" font-size="18" font-weight="400" text-anchor="middle" dominant-baseline="central">Relay · OTel/Phoenix</text>
+<text x="1285.0" y="916" fill="#52666b" font-size="18" font-weight="400" text-anchor="middle" dominant-baseline="central">Weave · Docent · 저장 재조회</text>
+<text x="42" y="1008" fill="#52666b" font-size="22" font-weight="400" text-anchor="start" dominant-baseline="central">기록 수집·연결 범위의 비교입니다. 모델 내부를 새로 관측하거나 실행 정책을 바꿨다는 뜻은 아닙니다.</text>
+<text x="42" y="1047" fill="#52666b" font-size="21" font-weight="400" text-anchor="start" dominant-baseline="central">SDK도 custom span으로 확장 가능 · 추가 저장본은 새 원본으로 세지 않음 · 웹 화면 표시 검증은 별도</text>
+</svg>
