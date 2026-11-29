@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1760" height="1130" viewBox="0 0 1760 1130" role="img"><title>전체 에이전트 기능 중 Agents API의 기본 제공 범위</title><style>text{font-family:"Malgun Gothic","Noto Sans KR",sans-serif}</style><rect width="1760" height="1130" fill="#f7f5ef"/>
+<text x="40" y="51" font-size="38" fill="#142d36" font-weight="700" text-anchor="start" dominant-baseline="central">A·B·C·D 가운데, Agents API가 A·B·C를 제공합니다</text>
+<text x="40" y="105" font-size="25" fill="#53666e" font-weight="400" text-anchor="start" dominant-baseline="central">A 모델 호출  ·  B 공통 실행 관리  ·  C 기본 트레이스  ·  D 과제별 맞춤 설계</text>
+<ellipse cx="880.0" cy="580.0" rx="810.0" ry="410.0" fill="#e9edf1" stroke="#c8d1d8" stroke-width="3"/>
+<text x="880" y="235" font-size="31" fill="#142d36" font-weight="700" text-anchor="middle" dominant-baseline="central">전체 에이전트 기능 = A + B + C + D</text>
+<ellipse cx="635.0" cy="592.0" rx="465.0" ry="300.0" fill="#d8e6fb" stroke="#255fb7" stroke-width="3"/>
+<text x="635" y="352" font-size="32" fill="#255fb7" font-weight="700" text-anchor="middle" dominant-baseline="central">Agents API 기본 제공</text>
+<text x="635" y="455" font-size="32" fill="#255fb7" font-weight="700" text-anchor="middle" dominant-baseline="central">A  모델 호출</text>
+<text x="635" y="502" font-size="25" fill="#255fb7" font-weight="400" text-anchor="middle" dominant-baseline="central">모델 응답 · 도구 요청</text>
+<text x="635" y="588" font-size="32" fill="#255fb7" font-weight="700" text-anchor="middle" dominant-baseline="central">B  공통 실행 관리</text>
+<text x="635" y="635" font-size="25" fill="#255fb7" font-weight="400" text-anchor="middle" dominant-baseline="central">반복 · 상태 · 컨텍스트 · 복구</text>
+<text x="635" y="721" font-size="32" fill="#255fb7" font-weight="700" text-anchor="middle" dominant-baseline="central">C  기본 트레이스</text>
+<text x="635" y="768" font-size="25" fill="#255fb7" font-weight="400" text-anchor="middle" dominant-baseline="central">세션 · 턴 · 모델·도구 기록</text>
+<text x="1370" y="408" font-size="31" fill="#142d36" font-weight="700" text-anchor="middle" dominant-baseline="central">D  과제별 맞춤</text>
+<text x="1370" y="460" font-size="24" fill="#53666e" font-weight="400" text-anchor="middle" dominant-baseline="central">계속 우리가 설계·관리</text>
+<text x="1370" y="535" font-size="25" fill="#142d36" font-weight="700" text-anchor="middle" dominant-baseline="central">과제·데이터·성공 조건</text>
+<text x="1370" y="585" font-size="25" fill="#142d36" font-weight="400" text-anchor="middle" dominant-baseline="central">도구 정의·함수 구현</text>
+<text x="1370" y="635" font-size="25" fill="#142d36" font-weight="400" text-anchor="middle" dominant-baseline="central">지침·권한·예산 설정</text>
+<text x="1370" y="685" font-size="25" fill="#142d36" font-weight="400" text-anchor="middle" dominant-baseline="central">자체 실행 환경 운영</text>
+<text x="1370" y="735" font-size="25" fill="#142d36" font-weight="400" text-anchor="middle" dominant-baseline="central">평가 기준·최종 채점</text>
+<text x="1370" y="785" font-size="25" fill="#142d36" font-weight="400" text-anchor="middle" dominant-baseline="central">추가 계측·분석·재현</text>
+<text x="880" y="1034" font-size="25" fill="#53666e" font-weight="400" text-anchor="middle" dominant-baseline="central">기존: A는 Responses API로 호출하고 B·C·D를 우리 하네스에 연결</text>
+<text x="880" y="1080" font-size="27" fill="#142d36" font-weight="700" text-anchor="middle" dominant-baseline="central">도입 후: A·B·C는 관리형 기본 기능을 사용하고, D는 계속 직접 담당</text>
+</svg>
