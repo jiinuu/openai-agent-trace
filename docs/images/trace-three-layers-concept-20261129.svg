@@ -15,7 +15,7 @@
 <rect x="36" y="716" width="1488" height="250" rx="12" fill="#fffefd" stroke="#d5dddf" stroke-width="1"/>
 <text x="58" y="794" fill="#142d36" font-size="25" font-weight="700" text-anchor="start" dominant-baseline="central">Observability Layer</text>
 <text x="58" y="836" fill="#52666b" font-size="21" font-weight="400" text-anchor="start" dominant-baseline="central">기록·추적·평가</text>
-<text x="350" y="457" fill="#52666b" font-size="20" font-weight="400" text-anchor="start" dominant-baseline="central">계획 → 도구 선택 → 실행 → 피드백 → 다음 행동</text>
+<text x="704" y="457" fill="#52666b" font-size="20" font-weight="400" text-anchor="start" dominant-baseline="central">계획 → 도구 선택 → 실행 → 피드백 → 다음 행동</text>
 <rect x="350" y="270" width="300" height="112" rx="10" fill="#f0f2f3" stroke="#ced7da" stroke-width="2"/>
 <text x="366" y="292" fill="#142d36" font-size="17" font-weight="700" text-anchor="start" dominant-baseline="central">X1 · 미공개</text>
 <text x="500.0" y="325" fill="#142d36" font-size="25" font-weight="700" text-anchor="middle" dominant-baseline="central">모델: 추론·생성</text>
@@ -53,6 +53,6 @@
 <text x="1285.0" y="856" fill="#142d36" font-size="25" font-weight="700" text-anchor="middle" dominant-baseline="central">추가 저장·조회</text>
 <text x="1285.0" y="889" fill="#52666b" font-size="18" font-weight="400" text-anchor="middle" dominant-baseline="central">Relay · OTel/Phoenix</text>
 <text x="1285.0" y="916" fill="#52666b" font-size="18" font-weight="400" text-anchor="middle" dominant-baseline="central">Weave · Docent · 저장 재조회</text>
-<text x="42" y="1008" fill="#52666b" font-size="22" font-weight="400" text-anchor="start" dominant-baseline="central">기록 수집·연결 범위의 비교입니다. 모델 내부를 새로 관측하거나 실행 정책을 바꿨다는 뜻은 아닙니다.</text>
+<text x="42" y="1008" fill="#52666b" font-size="22" font-weight="400" text-anchor="start" dominant-baseline="central">상자는 관측 지점입니다. 모델 내부를 새로 관측하거나 실행 정책을 바꿨다는 뜻은 아닙니다.</text>
 <text x="42" y="1047" fill="#52666b" font-size="21" font-weight="400" text-anchor="start" dominant-baseline="central">SDK도 custom span으로 확장 가능 · 추가 저장본은 새 원본으로 세지 않음 · 웹 화면 표시 검증은 별도</text>
 </svg>
