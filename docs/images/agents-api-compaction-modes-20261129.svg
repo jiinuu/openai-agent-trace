@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="730" viewBox="0 0 1600 730" role="img"><title>Blocking Compaction과 Async Compaction의 개념 비교</title><style>text{font-family:"Malgun Gothic","Noto Sans KR",sans-serif}</style><rect width="1600" height="730" fill="#f7f5ef"/>
+<text x="40" y="49" font-size="38" fill="#142d36" font-weight="700" text-anchor="start" dominant-baseline="central">Compaction은 실행 방식만 일부 선택할 수 있습니다</text>
+<text x="40" y="94" font-size="23" fill="#53666e" font-weight="400" text-anchor="start" dominant-baseline="central">개념도 · 실제 실행 시간이나 압축률을 나타내지 않습니다</text>
+<text x="40" y="156" font-size="26" fill="#142d36" font-weight="700" text-anchor="start" dominant-baseline="central">기본 · async=false</text>
+<rect x="40" y="194" width="410" height="74" rx="14" fill="#e3edfc" stroke="none"/>
+<text x="245.0" y="231" font-size="26" fill="#255fb7" font-weight="700" text-anchor="middle" dominant-baseline="central">모델·작업 실행</text>
+<rect x="502" y="194" width="330" height="74" rx="14" fill="#fff0d9" stroke="none"/>
+<text x="667.0" y="231" font-size="26" fill="#b87718" font-weight="700" text-anchor="middle" dominant-baseline="central">Compaction</text>
+<rect x="884" y="194" width="676" height="74" rx="14" fill="#e3edfc" stroke="none"/>
+<text x="1222.0" y="231" font-size="26" fill="#255fb7" font-weight="700" text-anchor="middle" dominant-baseline="central">후속 실행 재개</text>
+<polyline points="458,231 494,231" stroke="#53666e" stroke-width="3" fill="none"/>
+<polygon points="494,231 485,226 485,236" fill="#53666e"/>
+<polyline points="840,231 876,231" stroke="#53666e" stroke-width="3" fill="none"/>
+<polygon points="876,231 867,226 867,236" fill="#53666e"/>
+<text x="800" y="308" font-size="25" fill="#53666e" font-weight="400" text-anchor="middle" dominant-baseline="central">압축이 진행되는 동안 후속 실행이 대기합니다</text>
+<text x="40" y="391" font-size="26" fill="#142d36" font-weight="700" text-anchor="start" dominant-baseline="central">선택 · async=true</text>
+<rect x="40" y="430" width="1520" height="71" rx="14" fill="#e3edfc" stroke="none"/>
+<text x="800" y="466" font-size="27" fill="#255fb7" font-weight="700" text-anchor="middle" dominant-baseline="central">모델·작업 흐름</text>
+<rect x="570" y="523" width="450" height="65" rx="14" fill="#fff0d9" stroke="none"/>
+<text x="795" y="556" font-size="25" fill="#b87718" font-weight="700" text-anchor="middle" dominant-baseline="central">백그라운드 Compaction</text>
+<polyline points="40,625 1560,625" stroke="#53666e" stroke-width="3" fill="none"/>
+<polygon points="1560,625 1551,620 1551,630" fill="#53666e"/>
+<text x="800" y="663" font-size="23" fill="#53666e" font-weight="400" text-anchor="middle" dominant-baseline="central">async=true는 백그라운드 실행 옵션입니다. 압축 임계값·보존 정책·알고리즘 교체 옵션은 아닙니다.</text>
+<text x="40" y="708" font-size="20" fill="#53666e" font-weight="400" text-anchor="start" dominant-baseline="central">공식 명세: 기본값 false · 백그라운드 Compaction은 토큰 사용량을 늘릴 수 있습니다</text>
+</svg>
