@@ -8,6 +8,7 @@ A Codex skill for adding and auditing observable traces in existing OpenAI API a
 - Capture private model/Python I/O and resources, connect NeMo Relay, OpenTelemetry/Phoenix and Agents SDK metadata, and read structured records in a local viewer.
 - Check dependencies, collector heartbeat, export acknowledgements, stored spans, missing bodies and exact feedback links separately.
 - Prepare PR45 public task inputs offline, preserve source bytes, and expose V3 compatibility blockers before starting an experiment. See [stage 1 task-input tracing](skills/openai-agent-trace/references/task-input.md).
+- Inspect the request actually handed to a runner's transport, retain response/feedback links, and measure observability overhead. See [boundary tracing and the verification checklist](skills/openai-agent-trace/references/boundary-tracing.md).
 
 ## Install In Codex
 

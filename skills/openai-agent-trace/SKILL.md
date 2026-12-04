@@ -16,6 +16,7 @@ Make a trace that another person can verify from the original artifacts. Preserv
 | Existing Agents SDK runner | Check built-in traces and sensitive-data settings first. Add spans only for application work not already traced. |
 | Saved run or missing dashboard trace | Audit local artifacts first. Reconstruct the missing trace or summary span without calling the model, tools, or evaluator again. |
 | PR45 YAML/matrix task preparation before V3 integration | Read [task-input](references/task-input.md). Build and verify an offline public-input bundle; report runtime blockers without changing the task or starting the agent. |
+| Inspect an existing runner's first request, feedback links or tracing trade-offs | Read [boundary-tracing](references/boundary-tracing.md). Wrap the existing transport once; verify payload equality, elapsed time, storage, concurrency and recording failures before a live run. |
 
 Read [instrumentation](references/instrumentation.md) for implementation, [recovery](references/recovery.md) for missing traces or summary-only replay, and [evidence](references/evidence.md) for reviewing behavior or handing off a failure case.
 

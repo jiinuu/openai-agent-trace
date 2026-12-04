@@ -123,12 +123,17 @@ class TraceLog:
     def span(self, operation, *, call_id=None, **details):
         span_id = self.emit("span_start", operation=operation, call_id=call_id, **details)
         outcome = {"status": "ok"}
+        work_started_ns = time.perf_counter_ns()
         try:
             yield span_id, outcome
         except BaseException as error:
             outcome.update(status="error", error_type=type(error).__name__)
             raise
         finally:
+            # Scope time includes work and body capture inside the with block;
+            # it is not necessarily the executor-only or remote server time.
+            outcome["elapsed_ns"] = time.perf_counter_ns() - work_started_ns
+            outcome["elapsed_ms"] = outcome["elapsed_ns"] / 1_000_000
             self.emit("span_end", span_id=span_id, operation=operation, call_id=call_id, **outcome)
 
     def finish(self, status, **details):
