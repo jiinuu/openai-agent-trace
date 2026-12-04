@@ -12,7 +12,7 @@ Example request:
 
 ## Offline quick start
 
-Run from this skill directory with Python 3.10 or newer. No dependencies, credentials, or network are needed.
+Run the artifact helper from this skill directory with Python 3.10 or newer. It needs no dependencies, credentials, or network. The optional task-input helper/tests additionally require PyYAML; install `scripts/task-input-requirements.txt` in the observer environment when using that feature.
 
 ```sh
 python3 scripts/trace_artifacts.py response-report assets/synthetic_response.json
@@ -22,5 +22,6 @@ python3 -m unittest discover -s tests -v
 - [Add instrumentation](references/instrumentation.md)
 - [Troubleshoot Logs, Traces, or replay](references/recovery.md)
 - [Read a run and hand off a failure case](references/evidence.md)
+- [Prepare and trace PR45 public task inputs before V3 integration](references/task-input.md)
 
 Do not commit generated trace files or summary text. The included response fixture is synthetic.

@@ -7,6 +7,7 @@ A Codex skill for adding and auditing observable traces in existing OpenAI API a
 - Extract returned reasoning summaries locally, validate replay payloads, and plan a summary-only span without calling a model.
 - Capture private model/Python I/O and resources, connect NeMo Relay, OpenTelemetry/Phoenix and Agents SDK metadata, and read structured records in a local viewer.
 - Check dependencies, collector heartbeat, export acknowledgements, stored spans, missing bodies and exact feedback links separately.
+- Prepare PR45 public task inputs offline, preserve source bytes, and expose V3 compatibility blockers before starting an experiment. See [stage 1 task-input tracing](skills/openai-agent-trace/references/task-input.md).
 
 ## Install In Codex
 
@@ -25,6 +26,8 @@ python3 -m unittest discover -s tests -v
 ```
 
 `trace_artifacts.py` requires Python 3.10+ and makes no network requests. The complete stack uses an isolated Python 3.12 observer environment and can install packages or export allowlisted metadata when authorized. Keep real run logs, credentials, prompts, and summaries outside git.
+
+The optional `task_input_trace.py` helper also needs PyYAML (`scripts/task-input-requirements.txt`). Its `prepare` and `verify` commands run offline, never launch the agent, and never export the prepared private artifacts. Installing this skill alone does not hook an unmodified runner.
 
 For a complete setup, use the installed skill and its [trace-stack reference](skills/openai-agent-trace/references/trace-stack.md). The included helpers provide `init`, `install`, `doctor`, `start`, `fixture`, `audit`, `export`, and read-only `verify-response`. No model or benchmark is rerun by those commands. The fixture executes two harmless Python processes with fixed model responses.
 
