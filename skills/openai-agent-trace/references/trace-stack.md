@@ -29,22 +29,22 @@ Do not collapse these gates into “all on.” If an external account or credent
 Use absolute paths for the skill script, workspace, configuration and interpreters in generated commands. The examples below use readable placeholders; resolve them before running.
 
 ```text
-<python> <skill>/scripts/trace_stack.py init --workspace <project> --config <project>/.agent-trace/config.json --allow-openai-metadata
+<python> <skill>/scripts/trace_stack.py init --workspace <project> --config <project>/.agent-trace/config.json --protect-gitignore
 <python> <skill>/scripts/trace_stack.py install --config <project>/.agent-trace/config.json
-<python> <skill>/scripts/trace_stack.py start --config <project>/.agent-trace/config.json
+<python> <skill>/scripts/trace_stack.py start --config <project>/.agent-trace/config.json --allow-background-services
 <python> <skill>/scripts/trace_stack.py doctor --config <project>/.agent-trace/config.json
 <python> <skill>/scripts/trace_stack.py fixture --config <project>/.agent-trace/config.json
 ```
 
 Only set `--allow-openai-metadata` when the user requested/authorized that destination. `--env-file <existing .env>` reads the existing key without printing it; `--openai-project <confirmed project ID>` scopes export and retrieval. Never put the key itself in arguments or configuration. If the proven observer environment already exists, use `init --python <observer-python> --deps <observer-dependency-directory>` and skip installation. The observer package set was tested with Python 3.12 on Windows; the offline artifact helper still supports Python 3.10+.
 
-`install` creates a private isolated venv and does not upgrade the benchmark environment. Commands then execute in the configured observer interpreter. `start` reuses healthy matching local services, starts Phoenix and the collector/viewer in hidden processes on Windows, and writes PID/heartbeat. A server on an unrelated port is not evidence that this profile is running. Pick distinct available ports with `--phoenix-port` and `--viewer-port`; do not terminate an unrelated process. Re-run the same `start` command after shutdown. Do not create an OS startup task unless requested.
+`install` creates a private isolated venv and does not upgrade the benchmark environment. Commands then execute in the configured observer interpreter. `start --allow-background-services` reuses healthy matching local services, starts Phoenix and the collector/viewer in hidden processes on Windows, and writes PID/heartbeat. A server on an unrelated port is not evidence that this profile is running. Pick distinct available ports with `--phoenix-port` and `--viewer-port`; do not terminate an unrelated process. Re-run the same `start` command after shutdown. Do not create an OS startup task unless requested.
 
 The profile defaults to loopback Phoenix HTTP on 6006, a distinct Phoenix gRPC port on 6007, and viewer on 4186. Set `--phoenix-grpc-port` when that port is occupied. Phoenix's otherwise-default gRPC 4317 can collide with an already-running server even when the HTTP ports differ. Startup waits are bounded and a Phoenix startup failure blocks completion. An updated watcher is restarted only after both its profile and process command line match; unrelated processes are preserved.
 
-The private `.agent-trace/` directory is added to the project's ignore file. Output remains outside the skill's installation directory. Watch only the configured journal directory. Every experiment attempt has its own directory and journal.
+Only `init --protect-gitignore` adds the private `.agent-trace/` directory to the project's ignore file. Default initialization leaves that file unchanged. Output remains outside the skill's installation directory. Watch only the configured journal directory. Every experiment attempt has its own directory and journal.
 
-The fixture records fixed model outputs and executes two harmless Python processes, one failing and one succeeding. It creates no model request. The watcher exports only ID/status/timing metadata for completed journals, retaining private bodies locally. Use `export --journal <events.jsonl>` for an explicit offline projection; preserve all original files. Do not present a projection as historical live instrumentation.
+The fixture records fixed model outputs and executes two harmless Python processes, one failing and one succeeding. It creates no model request. The explicitly started watcher exports only ID/status/timing metadata for completed journals, retaining private bodies locally. Use `export --journal <events.jsonl>` for an explicit offline projection; preserve all original files. Do not present a projection as historical live instrumentation.
 
 ## Instrument the current loop
 

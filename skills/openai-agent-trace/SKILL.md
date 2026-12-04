@@ -2,12 +2,14 @@
 name: openai-agent-trace
 description: Instrument and verify an existing OpenAI agent's observable execution, including Responses Logs, local model/tool I/O, NeMo Relay, Agents SDK, and OpenTelemetry/Phoenix. Use for a working trace stack, missing logs, readable trace viewers, or replaying saved records. Does not recover private chain-of-thought.
 metadata:
-  version: "0.3.0"
+  version: "0.3.1"
 ---
 
 # OpenAI Agent Trace
 
 Make a trace that another person can verify from the original artifacts. Preserve the application's model, tools, retry behavior, and evaluator unless the user asks to change them.
+
+Default to local capture at the existing model/execution boundaries. Installing or validating this skill does not require background services, remote export or a project ignore-file edit. The optional complete stack is for user-requested collector services; its service startup and ignore protection require explicit CLI options, and OpenAI metadata export remains separately opt-in. Preserve existing authorization rather than asking again for already requested destinations.
 
 ## Choose the path
 

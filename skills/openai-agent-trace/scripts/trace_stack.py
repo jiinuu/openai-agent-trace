@@ -347,7 +347,9 @@ def spawn(config, argv, label, *, strip_credentials=False):
     return child.pid
 
 
-def start(config, config_path):
+def start(config, config_path, *, allow_background=False):
+    if not allow_background:
+        return {"status": "blocked", "reason": "background_services_require_explicit_opt_in"}
     pids = {}
     if not ready(config["phoenix"] + "/healthz"):
         bootstrap = ("import os,runpy,site;[site.addsitedir(p) for p in os.environ.get('PYTHONPATH','').split(os.pathsep) if p];"
@@ -381,7 +383,7 @@ def start(config, config_path):
                 process.wait(timeout=4)
             except Exception as error:
                 return {"restart_blocked": type(error).__name__, **doctor(config)}
-        pids["watcher"] = spawn(config, [config["python"], str(Path(__file__).resolve()), "watch", "--config", str(config_path)], "watcher")
+        pids["watcher"] = spawn(config, [config["python"], str(Path(__file__).resolve()), "watch", "--config", str(config_path), "--allow-background-services"], "watcher")
         for _ in range(20):
             if viewer_ready(config):
                 break
@@ -389,7 +391,9 @@ def start(config, config_path):
     return {"started_pids": pids, **doctor(config)}
 
 
-def watch(config):
+def watch(config, *, allow_background=False):
+    if not allow_background:
+        raise ValueError("Background services require explicit opt-in")
     server = ThreadingHTTPServer(("127.0.0.1", urlsplit(config["viewer"]).port), handler(config))
     threading.Thread(target=server.serve_forever, daemon=True).start()
     state_path = Path(config["state_dir"]) / "state.json"
@@ -460,12 +464,16 @@ def main():
     parser.add_argument("--env-file", type=Path)
     parser.add_argument("--openai-project")
     parser.add_argument("--allow-openai-metadata", action="store_true")
+    parser.add_argument("--allow-background-services", action="store_true")
+    parser.add_argument("--protect-gitignore", action="store_true")
     parser.add_argument("--phoenix-port", type=int, default=6006)
     parser.add_argument("--phoenix-grpc-port", type=int)
     parser.add_argument("--viewer-port", type=int, default=4186)
     parser.add_argument("--journal", type=Path)
     parser.add_argument("--response-id")
     args = parser.parse_args()
+    if args.command in {"start", "watch"} and not args.allow_background_services:
+        parser.error("Background services require --allow-background-services")
     config_path = args.config.resolve()
     if args.command == "init":
         grpc_port = args.phoenix_grpc_port or args.phoenix_port + 1
@@ -485,12 +493,13 @@ def main():
                   "phoenix_grpc_port": grpc_port,
                   "store": True, "reasoning_summary": "auto", "streaming": True}
         save(config_path, config)
-        ignore = workspace / ".gitignore"
-        line = "/" + state.relative_to(workspace).as_posix() + "/"
-        old = ignore.read_text(encoding="utf-8") if ignore.exists() else ""
-        if line not in old.splitlines():
-            ignore.write_text(old.rstrip() + "\n" + line + "\n", encoding="utf-8")
-        print(json.dumps({"config": str(config_path), "created": True}))
+        if args.protect_gitignore:
+            ignore = workspace / ".gitignore"
+            line = "/" + state.relative_to(workspace).as_posix() + "/"
+            old = ignore.read_text(encoding="utf-8") if ignore.exists() else ""
+            if line not in old.splitlines():
+                ignore.write_text(old.rstrip() + "\n" + line + "\n", encoding="utf-8")
+        print(json.dumps({"config": str(config_path), "created": True, "gitignore_requested": args.protect_gitignore}))
         return
     config = load(config_path)
     if not config:
@@ -509,12 +518,12 @@ def main():
         return
     dependencies(config)
     if args.command == "watch":
-        watch(config)
+        watch(config, allow_background=args.allow_background_services)
         return
     if args.command == "doctor":
         result = doctor(config)
     elif args.command == "start":
-        result = start(config, config_path)
+        result = start(config, config_path, allow_background=args.allow_background_services)
     elif args.command == "fixture":
         result = fixture(config)
     elif args.command == "verify-response":

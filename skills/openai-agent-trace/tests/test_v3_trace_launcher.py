@@ -9,7 +9,7 @@ import unittest
 from scripts.boundary_trace import audit_boundary
 from scripts.execution_trace import audit_execution
 from scripts.task_input_trace import attest, InputContractError
-from scripts.v3_trace_launcher import attach_cli, manifest_from_git
+from scripts.v3_trace_launcher import attach_cli, manifest_from_git, canonical_git_sources
 
 
 class LauncherTests(unittest.TestCase):
@@ -32,10 +32,22 @@ class LauncherTests(unittest.TestCase):
             self.assertNotIn(".env", {f["path"] for f in manifest["files"]})
             target = root / "manifest.json"
             target.write_text(json.dumps(manifest), encoding="utf-8")
+            selected = {v["path"]: (root / v["path"]).read_bytes() for v in manifest["files"]}
+            self.assertEqual(attest(target, commit, canonical_git_sources(manifest, selected))["status"],
+                             "matched_supplied_manifest")
             path = "science_agent_v3/cli.py"
             (root / path).write_text("changed\n", encoding="utf-8")
             with self.assertRaises(InputContractError):
-                attest(target, commit, {path: (root / path).read_bytes()})
+                attest(target, commit, canonical_git_sources(manifest, {path: (root / path).read_bytes()}))
+
+    def test_crlf_is_only_accepted_for_matching_local_git_blobs(self):
+        from scripts.task_input_trace import blob
+        expected = b"print(1)\n"
+        source = {"origin": "local_git_object_database", "files": [{"path": "a.py", "git_blob_sha": blob(expected)}]}
+        self.assertEqual(canonical_git_sources(source, {"a.py": b"print(1)\r\n"})["a.py"], expected)
+        changed = b"print(2)\r\n"
+        self.assertEqual(canonical_git_sources(source, {"a.py": changed})["a.py"], changed)
+        self.assertEqual(canonical_git_sources({}, {"a.py": b"print(1)\r\n"})["a.py"], b"print(1)\r\n")
 
     def test_model_and_workspace_are_correlated_without_changing_return(self):
         with tempfile.TemporaryDirectory() as directory:

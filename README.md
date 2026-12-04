@@ -31,7 +31,7 @@ The extended skill is preserved at its original path. To install it explicitly, 
 
 **Live verified:** Luna low and actual Docker completed a two-call failure → feedback → repair diagnostic. Both Python outputs matched the native Runner results. See [verification evidence and limits](docs/verification/v3-trace-20261205.md). This is a synthetic trace diagnostic, not a manufacturing benchmark or evaluator validation.
 
-Existing local installations need an explicit update; a repository push does not update their files automatically.
+Existing local installations need an explicit update; a repository push does not update their files automatically. Version 0.3.1 also handles Windows Git text checkouts without accepting code edits. Local capture starts no collector services; optional background startup and ignore-file protection require explicit flags.
 
 ## Harbor
 

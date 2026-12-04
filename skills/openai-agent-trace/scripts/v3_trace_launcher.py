@@ -13,12 +13,24 @@ import sys
 
 if __package__:
     from .boundary_trace import ObservedTransport
-    from .task_input_trace import attest, checked_file, V3_COMMIT
+    from .task_input_trace import attest, checked_file, blob, V3_COMMIT
     from .execution_trace import ExecutionObserver, workspace_factory
 else:
     from boundary_trace import ObservedTransport
-    from task_input_trace import attest, checked_file, V3_COMMIT
+    from task_input_trace import attest, checked_file, blob, V3_COMMIT
     from execution_trace import ExecutionObserver, workspace_factory
+
+
+def canonical_git_sources(source, files):
+    """Allow Git text checkout CRLF only when it matches the pinned blob."""
+    if source.get("origin") != "local_git_object_database":
+        return files
+    expected = {item["path"]: item["git_blob_sha"] for item in source["files"]}
+    result = {}
+    for path, raw in files.items():
+        normalized = raw.replace(b"\r\n", b"\n")
+        result[path] = normalized if blob(raw) != expected.get(path) and blob(normalized) == expected.get(path) else raw
+    return result
 
 
 def load_v3(root, manifest):
@@ -28,7 +40,7 @@ def load_v3(root, manifest):
     source = json.loads(Path(manifest).read_text(encoding="utf-8"))
     selected = {v["path"]: checked_file(root, v["path"]).read_bytes() for v in source["files"]
                 if Path(v["path"]).suffix in {".py", ".json"} or Path(v["path"]).name == "Dockerfile"}
-    attest(manifest, V3_COMMIT, selected)
+    attest(manifest, V3_COMMIT, canonical_git_sources(source, selected))
     sys.path.insert(0, str(root / "science_agent_v3"))
     spec = importlib.util.spec_from_file_location("observed_v3_cli", root / "science_agent_v3/cli.py")
     module = importlib.util.module_from_spec(spec)

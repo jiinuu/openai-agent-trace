@@ -1,4 +1,4 @@
-# V3 실행기·Docker 기록 연결 · 0.3.0
+# V3 실행기·Docker 기록 연결 · 0.3.1
 
 기존 실행 인자와 모델 설정을 유지하면서 전송 함수와 workspace를 감쌉니다. 설치만으로 임의 실행기가 자동 계측되지는 않습니다. 이 연결은 동기식 V3 실행기에 해당하며, 비동기·다중 모델 호출 실행기는 별도 어댑터 검증이 필요합니다.
 
@@ -9,7 +9,7 @@ npx skills add jiinuu/openai-agent-trace --skill openai-agent-trace -a codex -y
 python -m pip install -r SKILL/scripts/task-input-requirements.txt
 ```
 
-`SKILL`은 설치된 스킬 폴더, `REPO`는 팀의 비공개 저장소 경로입니다. Git clone 안에 검토한 V3 커밋 `a6fb4832a647aae7af215d20601c4719e1e86c47`이 있어야 합니다. launcher가 로컬 Git 객체의 파일 해시를 읽어 현재 코드와 대조합니다. 자동으로 네트워크 fetch·checkout·코드 수정을 하지 않습니다. 커밋이 없거나 코드가 달라졌으면 시작 전에 중단하며, 해당 버전의 소스와 manifest를 별도로 제공할 수도 있습니다.
+`SKILL`은 설치된 스킬 폴더, `REPO`는 팀의 비공개 저장소 경로입니다. Git clone 안에 검토한 V3 커밋 `a6fb4832a647aae7af215d20601c4719e1e86c47`이 있어야 합니다. launcher가 로컬 Git 객체의 파일 해시를 읽어 현재 코드와 대조합니다. Git checkout의 LF/CRLF 변환만 허용하며 실제 코드 변경은 계속 거부합니다. 자동으로 네트워크 fetch·checkout·코드 수정을 하지 않습니다. 커밋이 없거나 코드가 달라졌으면 시작 전에 중단하며, 해당 버전의 소스와 manifest를 별도로 제공할 수도 있습니다.
 
 기존 명령의 `run` 이후 인자는 그대로 전달합니다.
 
@@ -57,7 +57,7 @@ python SKILL/scripts/live_v3_trace_smoke.py --allow-live --v3-root REPO --source
 
 합성 데이터에서 모델에게 의도한 오류 코드와 수정 코드를 생성하도록 지시합니다. V3가 재사용하는 원래 실행 루프·provider·DockerWorkspace를 사용합니다. 제조 벤치마크, V3 과학 검증 Gate, 최종 평가기를 검증하는 실험은 아닙니다. 결과는 `verification.json`에 기록됩니다.
 
-2026-12-05 실제 Luna low 진단에서 요청·응답 2쌍, Python 실행 2회, 오류 전달 1건과 수정 성공을 확인했습니다. 두 Python 결과 모두 원래 Runner가 받은 결과와 정확히 일치했습니다. [검증 범위와 결과](https://github.com/jiinuu/openai-agent-trace/blob/v0.3.0/docs/verification/v3-trace-20261205.md)를 확인합니다.
+2026-12-05 실제 Luna low 진단에서 요청·응답 2쌍, Python 실행 2회, 오류 전달 1건과 수정 성공을 확인했습니다. 두 Python 결과 모두 원래 Runner가 받은 결과와 정확히 일치했습니다. [검증 범위와 결과](https://github.com/jiinuu/openai-agent-trace/blob/v0.3.1/docs/verification/v3-trace-20261205.md)를 확인합니다.
 
 ## 시간·보존 범위
 
