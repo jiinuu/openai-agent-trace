@@ -91,6 +91,18 @@ python3 -m unittest discover -s tests -v
 
 The helper reads saved JSON without network access. It can extract an already returned official summary, validate one trace payload, or prepare a local summary attachment. It does not upload records, rerun a model or expose internal chain of thought. A synthetic check does not establish live storage or hosted UI visibility.
 
+## Write research updates
+
+**[write-korean-research-update](skills/write-korean-research-update/SKILL.md)** turns research progress and implementation evidence into readable Korean Markdown. It adds short lines, collapsible sections, consistent diagram references and explicit implementation/verification status. It is a writing skill; it does not start experiments or install trace collectors.
+
+```sh
+npx skills add jiinuu/openai-agent-trace --skill write-korean-research-update -a codex -y
+```
+
+Then ask: `$write-korean-research-update로 이번 주 진행 내용을 정리해주세요. 기존 그림과 번호를 연결하고, 큰 제목은 토글로 구성해주세요.`
+
+The bundled read-only checker validates line length, collapsible-section structure and HTTPS image references. Factual accuracy and actual hosting access still require evidence checks.
+
 ## Project and maintainer
 
 Developed through work on [Science Agent Leaderboard at PseudoLab](https://pseudo-lab.com/projects/18aed256-63fa-4ba0-8de0-bb9ce34fde93), a community project investigating scientific agents, evaluation and harness behavior. This skill grew out of practical work comparing ClinTox harnesses and auditing model-call traces. It is a community contribution, not an official OpenAI or Harbor integration.

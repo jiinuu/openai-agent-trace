@@ -1,0 +1,6 @@
+interface:
+  display_name: "연구 진행 글 작성"
+  short_description: "짧은 문장·제목 토글·그림 번호로 읽기 쉬운 연구 진행 글 작성"
+  default_prompt: "$write-korean-research-update로 이번 연구 진행 내용을 근거에 맞춰 짧은 한국어 Markdown으로 정리해주세요."
+policy:
+  allow_implicit_invocation: true
