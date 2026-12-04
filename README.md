@@ -21,19 +21,17 @@ Installation makes instructions available to the agent; it does not automaticall
 | Edition | What it adds | When to use it |
 |---|---|---|
 | **[openai-trace-lite](skills/openai-trace-lite/SKILL.md)** | OpenAI call IDs, storage/summary checks, usage, safe API errors and model-span correlation; an offline saved-response helper | Harbor or another harness already owns execution records |
-| **[openai-agent-trace](skills/openai-agent-trace/SKILL.md)** | Existing extended stack, including model/Python I/O, resources and collector integration guidance | You need the original full observation stack |
+| **[openai-agent-trace](skills/openai-agent-trace/SKILL.md)** | Extended stack plus PR45 input preparation and V3 transport/workspace tracing | You need model and actual Python execution records |
 
 **The lightweight edition has no Python code/stdout/stderr collector, shell logger, worker monitor or task evaluator.** Generated code inside a model response is still model output, not evidence of execution. Harbor's existing trajectory stays the execution record.
 
 The extended skill is preserved at its original path. To install it explicitly, use `npx skills add jiinuu/openai-agent-trace --skill openai-agent-trace -a codex -y`.
 
-**PR45/V3 boundary tracing is a separate draft extension, not included in that default `main` install.** Its public-input preparation and `ObservedTransport` helpers are available at [the pinned 0.2.0 source](https://github.com/jiinuu/openai-agent-trace/tree/02be84234205c3ec645c25a7d1ec6006e7697cb6/skills/openai-agent-trace) in [draft PR #1](https://github.com/jiinuu/openai-agent-trace/pull/1). To reproduce that extension, install the pinned subdirectory explicitly:
+**PR45/V3 tracing is included in the extended skill on `main`.** It provides offline public-input preparation, model request/response capture and actual Docker workspace/Python records. Follow the [V3 runtime guide](skills/openai-agent-trace/references/v3-runtime.md) to attach it to the existing Runner. Installation alone does not attach an arbitrary agent or activate remote collectors.
 
-```sh
-npx skills add https://github.com/jiinuu/openai-agent-trace/tree/02be84234205c3ec645c25a7d1ec6006e7697cb6/skills/openai-agent-trace --skill openai-agent-trace -a codex -y
-```
+**Live verified:** Luna low and actual Docker completed a two-call failure → feedback → repair diagnostic. Both Python outputs matched the native Runner results. See [verification evidence and limits](docs/verification/v3-trace-20261205.md). This is a synthetic trace diagnostic, not a manufacturing benchmark or evaluator validation.
 
-This installs the draft helpers; it does not attach them to an arbitrary runner or establish live API/Docker verification. Follow its [boundary integration guide](https://github.com/jiinuu/openai-agent-trace/blob/02be84234205c3ec645c25a7d1ec6006e7697cb6/skills/openai-agent-trace/references/boundary-tracing.md). Existing local installations are not automatically updated by a repository push.
+Existing local installations need an explicit update; a repository push does not update their files automatically.
 
 ## Harbor
 

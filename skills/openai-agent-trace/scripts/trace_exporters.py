@@ -5,6 +5,7 @@ from datetime import datetime
 import re
 import hashlib
 import json
+import math
 import time
 from urllib.parse import quote, urlsplit
 
@@ -13,7 +14,7 @@ SPAN_KINDS = {"model_call": "LLM", "python_execution": "TOOL", "evaluation": "CH
 SAFE_FIELDS = {"event_id", "source_line", "run_id", "attempt_id", "call_id", "harness", "worker_id",
                "status", "request_id", "response_id", "transport_attempt_id", "result_id",
                "operation_id", "reasoning_mode", "effort", "http_status", "schema_passed", "stage", "next_state",
-               "execution_mode", "elapsed_ms", "timed_out", "code_chars", "stdout_chars", "stderr_chars",
+               "execution_mode", "elapsed_ms", "elapsed_ns", "execution_ns", "transport_ns", "timed_out", "code_chars", "stdout_chars", "stderr_chars",
                "process_returncode", "failure_kind"}
 MARK_KINDS = {"attachment", "checkpoint", "transport_attempt", "stream_end", "worker_lifecycle",
               "artifact_lineage", "submission", "state_transition", "collector_health"}
@@ -26,7 +27,7 @@ def metadata(row):
             re.fullmatch(r"[A-Za-z0-9_.:-]+(?:/[A-Za-z0-9_.:-]+)*", value))
     return {
         f"agent.{key}": value for key, value in row.items() if key in SAFE_FIELDS and
-        (type(value) in (bool, int) or identifier(value))
+        (type(value) in (bool, int) or (type(value) is float and math.isfinite(value)) or identifier(value))
     }
 
 
@@ -50,7 +51,7 @@ def nanos(row):
 
 def scope_attrs(begin, end):
     fields = ("response_id", "schema_passed", "status", "execution_mode", "elapsed_ms", "timed_out",
-              "code_chars", "stdout_chars", "stderr_chars", "process_returncode", "failure_kind")
+                    "elapsed_ns", "execution_ns", "transport_ns", "code_chars", "stdout_chars", "stderr_chars", "process_returncode", "failure_kind")
     measured = metadata({key: end[key] for key in fields if key in end})
     attributes = {**metadata(begin), **measured, "agent.end_event_id": end["event_id"],
             "agent.end_source_line": end["source_line"],
