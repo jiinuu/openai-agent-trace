@@ -101,4 +101,6 @@ python scripts/check_report.py /path/to/report.md
 python scripts/check_report.py /path/to/report.md --public
 ```
 
-기본 한 줄 제한은 41자이다. 다른 게시 형식이 필요하면 `--max-chars`로 바꾼다. 코드 블록·표·이미지 경로·표시되지 않는 링크 주소는 길이 검사에서 제외한다. 공개 모드는 이미지의 HTTPS 주소 형식만 검사하며, 실제 HTTP 응답·접근 권한·토글 렌더링은 게시 위치에서 따로 확인한다.
+기본 한 줄 제한은 41자이다. 다른 게시 형식이 필요하면 `--max-chars`로 바꾼다. 코드 블록·표·이미지 경로·표시되지 않는 링크 주소는 길이 검사에서 제외한다. 닫히지 않은 코드·수식 구간도 검사한다. 공개 모드는 인라인·참조형 Markdown 이미지와 HTML 이미지의 HTTPS 주소 형식을 검사한다. 실제 HTTP 응답·접근 권한·토글 렌더링은 게시 위치에서 따로 확인한다. 모든 Markdown 문법을 검증하는 렌더러는 아니다.
+
+검사기 자체의 동작은 `python -m unittest discover -s tests -v`로 확인한다. 네트워크와 모델 호출 없이 실행한다.

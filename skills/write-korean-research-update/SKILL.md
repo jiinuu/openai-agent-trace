@@ -2,7 +2,7 @@
 name: write-korean-research-update
 description: "한국어 연구 진행 글·주간 보고·기술 블로그를 짧고 읽기 쉬운 Markdown으로 작성하거나 수정한다. 두괄식 설명, 짧은 줄, 제목별 토글, 그림 번호와 용어 연결, 구현·검증·예정의 구분이 필요한 글에 사용한다."
 metadata:
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 # 연구 진행 글 작성

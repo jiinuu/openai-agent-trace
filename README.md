@@ -27,6 +27,14 @@ Installation makes instructions available to the agent; it does not automaticall
 
 The extended skill is preserved at its original path. To install it explicitly, use `npx skills add jiinuu/openai-agent-trace --skill openai-agent-trace -a codex -y`.
 
+**PR45/V3 boundary tracing is a separate draft extension, not included in that default `main` install.** Its public-input preparation and `ObservedTransport` helpers are available at [the pinned 0.2.0 source](https://github.com/jiinuu/openai-agent-trace/tree/02be84234205c3ec645c25a7d1ec6006e7697cb6/skills/openai-agent-trace) in [draft PR #1](https://github.com/jiinuu/openai-agent-trace/pull/1). To reproduce that extension, install the pinned subdirectory explicitly:
+
+```sh
+npx skills add https://github.com/jiinuu/openai-agent-trace/tree/02be84234205c3ec645c25a7d1ec6006e7697cb6/skills/openai-agent-trace --skill openai-agent-trace -a codex -y
+```
+
+This installs the draft helpers; it does not attach them to an arbitrary runner or establish live API/Docker verification. Follow its [boundary integration guide](https://github.com/jiinuu/openai-agent-trace/blob/02be84234205c3ec645c25a7d1ec6006e7697cb6/skills/openai-agent-trace/references/boundary-tracing.md). Existing local installations are not automatically updated by a repository push.
+
 ## Harbor
 
 For a diagnostic task, inject only the lightweight directory:
