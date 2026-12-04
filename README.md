@@ -41,6 +41,46 @@ Use the full subdirectory URL: a repository-root shorthand can load both edition
 
 For fixed-condition benchmarks, use this skill during operator-side instrumentation. Injecting extra instructions into an evaluated agent changes its input condition and should be reported separately.
 
+### Job YAML
+
+From a clone's repository root, place the local skill path in `agents[].skills`:
+
+```yaml
+schema_version: 2
+environment:
+  type: docker
+agents:
+  - name: codex
+    model_name: openai/gpt-6-luna
+    skills:
+      - ./skills/openai-trace-lite
+    kwargs:
+      reasoning_effort: low
+      reasoning_summary: auto
+      web_search: disabled
+tasks:
+  - path: ./examples/harbor/response-audit
+```
+
+Save as `job.yaml` and run `harbor run --config job.yaml`. Use a model available to your account. The version-pinned [complete example](examples/harbor/job.yaml) can be run with `harbor run --config examples/harbor/job.yaml` from the repository root.
+
+For a Git source, replace only the skill entry with `https://github.com/jiinuu/openai-agent-trace/tree/v0.1.0-lite/skills/openai-trace-lite`. Harbor resolves and copies it into the sandbox; a separate Docker bind mount is not required. A task-bundled alternative needs both the skill files copied into the image and `environment.skills_dir` configured in `task.toml`.
+
+## Distribution status
+
+| Channel | Current status |
+|---|---|
+| Public GitHub release | [v0.1.0-lite](https://github.com/jiinuu/openai-agent-trace/releases/tag/v0.1.0-lite), with verification evidence |
+| One-line Agent Skills installation | Tested; installs the lightweight skill alone |
+| Harbor local/Git skill injection | Tested in real Docker trials; job YAML example included |
+| Harbor core contribution | No upstream PR submitted; this skill uses Harbor's existing extension mechanism |
+| Harbor Hub | No task/dataset published; the diagnostic example currently uses job-injected skills |
+| GitHub topics | `agent-skills`, `claude-skills`, `openai-agents`, `harbor` applied |
+| skills.sh | CLI installation tested; external listing visibility not verified |
+| Community lists | No `awesome-agent-skills` submission or acceptance claimed |
+
+See [distribution guidance](docs/distribution.md) for the distinction between direct installation, Hub task publishing and upstream contribution. Repository topics help GitHub discovery; they do not establish official integration or acceptance by an external directory.
+
 ## Verify without an API key
 
 ```sh

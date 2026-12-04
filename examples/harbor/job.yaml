@@ -1,0 +1,21 @@
+schema_version: 2
+job_name: openai-trace-lite-smoke
+jobs_dir: ./outputs/harbor
+n_concurrent_trials: 1
+
+environment:
+  type: docker
+
+agents:
+  - name: codex
+    model_name: openai/gpt-6-luna
+    skills:
+      - ./skills/openai-trace-lite
+    kwargs:
+      version: "0.174.0"
+      reasoning_effort: low
+      reasoning_summary: auto
+      web_search: disabled
+
+tasks:
+  - path: ./examples/harbor/response-audit

@@ -10,6 +10,16 @@ harbor run -p examples/harbor/response-audit -a codex -m openai/<available-model
 
 Replace `<available-model>` with a model available to your account. The native agent makes paid model calls; the saved-response helper does not. The image pins Codex CLI 0.174.0. The release was tested with Harbor 0.28.0.
 
+The equivalent [job.yaml](job.yaml) uses `agents[].skills` to inject the local skill. From the repository root:
+
+```sh
+harbor run --config examples/harbor/job.yaml --print-config
+harbor run --config examples/harbor/job.yaml --dry-run
+harbor run --config examples/harbor/job.yaml
+```
+
+The dry run checks configuration and preflight; it does not replace the actual Docker trial. For a remote skill, replace the local skill entry with the pinned full subdirectory URL documented in the repository README.
+
 The verifier checks:
 
 - response/request identity, HTTP status and exact usage from the fixture;
