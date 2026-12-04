@@ -1,0 +1,4 @@
+interface:
+  display_name: "OpenAI Trace - Model API"
+  short_description: "Audit OpenAI calls, storage and reasoning summaries"
+  default_prompt: "Use $openai-trace-lite to audit OpenAI model calls while reusing the harness's existing execution logs."
