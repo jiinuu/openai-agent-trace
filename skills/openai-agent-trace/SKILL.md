@@ -2,10 +2,14 @@
 name: openai-agent-trace
 description: Instrument and verify an existing OpenAI agent's observable execution, including Responses Logs, local model/tool I/O, NeMo Relay, Agents SDK, and OpenTelemetry/Phoenix. Use for a working trace stack, missing logs, readable trace viewers, or replaying saved records. Does not recover private chain-of-thought.
 metadata:
-  version: "0.3.2"
+  version: "0.3.3"
 ---
 
 # OpenAI Agent Trace
+
+This is a host-neutral Agent Skill for Claude Code, Antigravity, Codex and other hosts that can load `SKILL.md` and run local scripts. The host is the coding assistant that connects instrumentation; the traced application may independently use OpenAI/Luna. Do not assume Codex tools, a `~/.codex` installation path, a particular shell or automatic background startup. Resolve this skill's directory from the loaded `SKILL.md`, use the application's existing interpreter, and read [host setup](references/host-setup.md) when installing or switching hosts.
+
+Determine the target first: instrumenting the user's application is supported; capturing the coding host's own private/internal conversations requires a documented host-specific hook or export. Installation does not grant that access. Reuse a verified adapter when the application matches; adapt and validate a different runtime before claiming coverage. Keep source/image changes separately disclosed from runtime attachment and observer dependencies.
 
 Make a trace that another person can verify from the original artifacts. Preserve the application's model, tools, retry behavior, and evaluator unless the user asks to change them.
 

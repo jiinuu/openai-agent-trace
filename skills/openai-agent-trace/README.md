@@ -1,10 +1,10 @@
 # OpenAI Agent Trace
 
-A reusable Codex skill for adding or auditing observability in existing OpenAI API agents. It covers local events, Responses Logs, Agents SDK Traces, reasoning summaries, no-model replay, and failure-case handoffs. It does not replace the runner or change the official experiment protocol.
+A host-neutral Agent Skill for Claude Code, Antigravity, Codex and compatible coding assistants to connect or audit observability in an existing OpenAI API application. It covers local events, Responses Logs, Agents SDK Traces, returned reasoning summaries, no-model replay, and failure-case handoffs. It does not replace the runner. Storage/summary policy changes are recorded explicitly.
 
 ## Use
 
-In Codex, ask `$skill-installer` to install `skills/openai-agent-trace` from `jiinuu/openai-agent-trace`. After installation, invoke `$openai-agent-trace` in the target project and say whether you want local-only logging or an authorized dashboard check. Other coding agents can read [SKILL.md](SKILL.md) as a runbook. Installing the skill does not automatically capture unrelated API requests; it guides integration at the target agent's execution boundaries.
+Use the [host setup guide](references/host-setup.md) for installation paths, CLI commands and invocation in Claude Code, Antigravity and Codex. The complete skill folder, including scripts and references, must be installed. Installing the skill does not automatically capture unrelated API requests; it guides integration at the target application's execution boundaries.
 
 Example request:
 

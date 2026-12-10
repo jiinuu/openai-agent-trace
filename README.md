@@ -18,6 +18,8 @@ Installation makes instructions available to the agent; it does not automaticall
 
 ## Choose an edition
 
+**Cross-host extended skill:** Claude Code, Antigravity and Codex can use the same `SKILL.md` and Python helpers. See [installation and host boundaries](skills/openai-agent-trace/references/host-setup.md). The coding assistant that connects tracing and the application/model being traced are separate choices. Version 0.3.3 adds host-neutral setup; it does not claim automatic access to native host conversations or a universal runtime adapter.
+
 | Edition | What it adds | When to use it |
 |---|---|---|
 | **[openai-trace-lite](skills/openai-trace-lite/SKILL.md)** | OpenAI call IDs, storage/summary checks, usage, safe API errors and model-span correlation; an offline saved-response helper | Harbor or another harness already owns execution records |
@@ -78,7 +80,7 @@ For a Git source, replace only the skill entry with `https://github.com/jiinuu/o
 
 | Channel | Current status |
 |---|---|
-| Public GitHub release | Extended [v0.3.2](https://github.com/jiinuu/openai-agent-trace/releases/tag/v0.3.2) and lightweight [v0.1.0-lite](https://github.com/jiinuu/openai-agent-trace/releases/tag/v0.1.0-lite), with verification evidence |
+| Public GitHub release | Extended [v0.3.3](https://github.com/jiinuu/openai-agent-trace/releases/tag/v0.3.3) and lightweight [v0.1.0-lite](https://github.com/jiinuu/openai-agent-trace/releases/tag/v0.1.0-lite), with verification evidence |
 | One-line Agent Skills installation | Tested; installs the lightweight skill alone |
 | Harbor local/Git skill injection | Tested in real Docker trials; job YAML example included |
 | Harbor core contribution | No upstream PR submitted; this skill uses Harbor's existing extension mechanism |
