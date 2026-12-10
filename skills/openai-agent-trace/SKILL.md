@@ -2,12 +2,14 @@
 name: openai-agent-trace
 description: Instrument and verify an existing OpenAI agent's observable execution, including Responses Logs, local model/tool I/O, NeMo Relay, Agents SDK, and OpenTelemetry/Phoenix. Use for a working trace stack, missing logs, readable trace viewers, or replaying saved records. Does not recover private chain-of-thought.
 metadata:
-  version: "0.3.1"
+  version: "0.3.2"
 ---
 
 # OpenAI Agent Trace
 
 Make a trace that another person can verify from the original artifacts. Preserve the application's model, tools, retry behavior, and evaluator unless the user asks to change them.
+
+For newly instrumented live OpenAI runs, configure Responses Logs at the actual outbound boundary: `store=true` and `reasoning.summary=auto` when reasoning is configured and effort is not `none`. Both the SDK helper and V3 launcher use the shared policy. An explicit local-only/fixed-condition policy may preserve original settings; record that exception instead of claiming Platform Logs coverage. Read [Responses Logs](references/responses-logs.md) for the two attachment paths and read-back verification.
 
 Default to local capture at the existing model/execution boundaries. Installing or validating this skill does not require background services, remote export or a project ignore-file edit. The optional complete stack is for user-requested collector services; its service startup and ignore protection require explicit CLI options, and OpenAI metadata export remains separately opt-in. Preserve existing authorization rather than asking again for already requested destinations.
 
@@ -21,7 +23,7 @@ Default to local capture at the existing model/execution boundaries. Installing 
 | Saved run or missing dashboard trace | Audit local artifacts first. Reconstruct the missing trace or summary span without calling the model, tools, or evaluator again. |
 | PR45 YAML/matrix task preparation before V3 integration | Read [task-input](references/task-input.md). Build and verify an offline public-input bundle; report runtime blockers without changing the task or starting the agent. |
 | Inspect an existing runner's first request, feedback links or tracing trade-offs | Read [boundary-tracing](references/boundary-tracing.md). Wrap the existing transport once; verify payload equality, elapsed time, storage, concurrency and recording failures before a live run. |
-| Attach model and actual Docker workspace records to the reviewed V3 runner | Read [V3 runtime tracing](references/v3-runtime.md). Keep the original run arguments and verify both journals and the run bundle. |
+| Attach model and actual Docker workspace records to the reviewed V3 runner | Read [V3 runtime tracing](references/v3-runtime.md). Live Luna calls default to the shared Responses Logs policy; use explicit preserve mode for fixed/local-only storage. Verify the actual requests and run bundle. |
 
 Read [instrumentation](references/instrumentation.md) for implementation, [recovery](references/recovery.md) for missing traces or summary-only replay, and [evidence](references/evidence.md) for reviewing behavior or handing off a failure case.
 

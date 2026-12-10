@@ -33,6 +33,8 @@ The extended skill is preserved at its original path. To install it explicitly, 
 
 Existing local installations need an explicit update; a repository push does not update their files automatically. Version 0.3.1 also handles Windows Git text checkouts without accepting code edits. Local capture starts no collector services; optional background startup and ignore-file protection require explicit flags.
 
+**Extended skill 0.3.2:** SDK and live V3 calls now share the Responses Logs request policy (`store=true`, supported reasoning summary requests). V3 records the configured outbound request and a separate storage/summary receipt. Use `--preserve-response-settings` to reproduce an explicitly fixed/local-only policy. Existing 0.3.1 results are unchanged. See [settings](skills/openai-agent-trace/references/responses-logs.md) and [live read-back verification](docs/verification/responses-logs-20261211.md).
+
 ## Harbor
 
 For a diagnostic task, inject only the lightweight directory:
@@ -76,7 +78,7 @@ For a Git source, replace only the skill entry with `https://github.com/jiinuu/o
 
 | Channel | Current status |
 |---|---|
-| Public GitHub release | [v0.1.0-lite](https://github.com/jiinuu/openai-agent-trace/releases/tag/v0.1.0-lite), with verification evidence |
+| Public GitHub release | Extended [v0.3.2](https://github.com/jiinuu/openai-agent-trace/releases/tag/v0.3.2) and lightweight [v0.1.0-lite](https://github.com/jiinuu/openai-agent-trace/releases/tag/v0.1.0-lite), with verification evidence |
 | One-line Agent Skills installation | Tested; installs the lightweight skill alone |
 | Harbor local/Git skill injection | Tested in real Docker trials; job YAML example included |
 | Harbor core contribution | No upstream PR submitted; this skill uses Harbor's existing extension mechanism |

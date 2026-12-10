@@ -1,6 +1,6 @@
-# V3 실행기·Docker 기록 연결 · 0.3.1
+# V3 실행기·Docker 기록 연결 · 0.3.2
 
-기존 실행 인자와 모델 설정을 유지하면서 전송 함수와 workspace를 감쌉니다. 설치만으로 임의 실행기가 자동 계측되지는 않습니다. 이 연결은 동기식 V3 실행기에 해당하며, 비동기·다중 모델 호출 실행기는 별도 어댑터 검증이 필요합니다.
+기존 실행 인자와 모델·도구·예산을 유지하면서 전송 함수와 workspace를 감쌉니다. 0.3.2부터 live Luna 요청에는 Responses Logs 설정을 적용합니다. 설치만으로 임의 실행기가 자동 계측되지는 않습니다. 이 연결은 동기식 V3 실행기에 해당하며, 비동기·다중 모델 호출 실행기는 별도 어댑터 검증이 필요합니다.
 
 ## 설치와 실행
 
@@ -17,7 +17,9 @@ python -m pip install -r SKILL/scripts/task-input-requirements.txt
 python SKILL/scripts/v3_trace_launcher.py --v3-root REPO --trace-out NEW_TRACE/observer -- run --data DATA --task TASK --image IMAGE --output NEW_RUN --config CONFIG --transport luna --allow-live --env-file ENV_FILE
 ```
 
-Docker daemon과 신뢰하는 로컬 이미지가 실행 가능해야 합니다. `ENV_FILE`의 키와 모델 설정은 기존 Runner가 읽습니다. 키는 컨테이너에 전달하거나 로그에 기록하지 않습니다. `store=false` 등 기존 요청 설정을 보존하므로 OpenAI Platform 저장 설정을 켜는 기능과 구분합니다.
+Docker daemon과 신뢰하는 로컬 이미지가 실행 가능해야 합니다. `ENV_FILE`의 키와 모델 설정은 기존 Runner가 읽습니다. 키는 컨테이너에 전달하거나 로그에 기록하지 않습니다. live Luna 호출은 실제 전송 전에 `store=true`, 추론 설정이 있고 effort가 `none`이 아니면 `summary=auto`를 적용합니다. 명시한 다른 summary 값은 유지합니다. 모의 실행은 변경하지 않습니다. [공통 설정·저장 재조회 검증](responses-logs.md)을 확인합니다.
+
+과거 설정 그대로 재현하거나 명시적인 로컬 전용 정책이 필요하면 launcher 인자에 `--preserve-response-settings`를 추가합니다. 기존 요청의 저장·요약 설정을 유지하는 옵션이며, 모델 API 호출 자체를 오프라인으로 바꾸지는 않습니다. 이번 변경은 과거 0.3.1 실행 기록에 소급 적용되지 않습니다.
 
 Git clone이 아닌 검토 소스 snapshot에서는 `--source-manifest SOURCE_MANIFEST.json`을 추가합니다. 재실행할 때는 기존 결과를 보존하도록 새 `NEW_TRACE`·`NEW_RUN` 경로를 사용합니다. 모델만 관측하려면 `--model-only`를 추가합니다.
 
@@ -26,6 +28,7 @@ Git clone이 아닌 검토 소스 snapshot에서는 `--source-manifest SOURCE_MA
 | 파일 | 내용 |
 |---|---|
 | `observer.bundle.json` | 같은 `run_id`의 모델·workspace·원래 Runner 로그 경로. 경로 기준은 이 파일의 폴더 |
+| `observer.responses-logs.json` | 실제 요청의 저장·요약 설정, 응답 ID·반환 요약 여부. 기본 상태는 재조회 미검증 |
 | `observer/events.jsonl` | 요청·응답 ID, 도구 결과의 다음 입력 위치, 전송 함수 시간 |
 | `observer/blobs/*.json` | 비공개 요청·응답 본문. 이벤트의 `body_ref`로 연결 |
 | `observer/health.json` | 모델 수집기의 종료·기록 실패 상태 |

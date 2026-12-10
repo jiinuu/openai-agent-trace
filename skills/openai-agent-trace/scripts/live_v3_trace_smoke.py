@@ -11,15 +11,19 @@ import os
 from pathlib import Path
 import re
 import time
+import urllib.parse
+import urllib.request
 
 if __package__:
     from .boundary_trace import audit_boundary, read_body
     from .execution_trace import audit_execution
     from .v3_trace_launcher import load_v3, attach_cli
+    from .responses_logging import verify_stored_response
 else:
     from boundary_trace import audit_boundary, read_body
     from execution_trace import audit_execution
     from v3_trace_launcher import load_v3, attach_cli
+    from responses_logging import verify_stored_response
 
 
 INSTRUCTION = """This is a small TRACE INTEGRATION DIAGNOSTIC on synthetic data, not a benchmark.
@@ -83,7 +87,9 @@ def verify(out, *, live=True):
                "requests": model["calls"], "responses": model["responses"], "response_ids": response_ids,
                "python_executions": len(python), "exact_native_result_matches": compared,
                "deliberate_error_captured": actual_error_seen, "successful_recovery_captured": actual_success_seen,
-               "error_feedback_links": len(feedback), "stored_response_requested": any(p.get("store") for p in payloads),
+               "error_feedback_links": len(feedback),
+               "stored_response_requested": bool(payloads) and all(p.get("store") is True for p in payloads),
+               "summary_requested_calls": sum((p.get("reasoning") or {}).get("summary") == "auto" for p in payloads),
                "model_audit": model, "execution_audit": execution,
                "native_status": result["status"], "usage": result["usage"],
                "manufacturing_benchmark": False, "scientific_gate_validation": False,
@@ -161,8 +167,23 @@ def main():
     finally:
         module.run_episode = original
     receipt = verify(args.out)
+    # Read back existing responses only; do not make another model request.
+    from agent import NoRedirect
+    opener = urllib.request.build_opener(NoRedirect())
+    def retrieve(response_id):
+        request = urllib.request.Request(endpoint.rstrip("/") + "/" + urllib.parse.quote(response_id, safe=""),
+                                         headers={"Authorization": "Bearer " + key}, method="GET")
+        with opener.open(request, timeout=30) as response:
+            return json.load(response)
+    stored = [verify_stored_response(retrieve, rid) for rid in receipt["response_ids"]]
+    platform_verified = bool(stored) and all(r["verified"] for r in stored) and receipt["stored_response_requested"]
+    receipt.update(stored_responses=stored, platform_logs_verified=platform_verified, hosted_ui="not_verified")
+    if not platform_verified:
+        receipt["status"] = "incomplete"
+    (args.out / "verification.json").write_text(json.dumps(receipt, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({k: receipt[k] for k in ("status", "requests", "responses", "python_executions",
-                                             "deliberate_error_captured", "successful_recovery_captured")}), flush=True)
+                                             "deliberate_error_captured", "successful_recovery_captured",
+                                             "platform_logs_verified")}), flush=True)
     return int(receipt["status"] != "verified")
 
 

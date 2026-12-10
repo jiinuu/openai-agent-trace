@@ -248,10 +248,12 @@ def v3_fixture(root, source, manifest):
     save(config, {"condition": "A", "effort": "low", "limits": {"calls": 6}})
     output_rows = []
     try:
-        for enabled in (False, True):
+        for mode in ("off", "preserve", "platform_logs"):
+            enabled = mode != "off"
             bridge["requests"].clear(); bridge["responses"].clear()
-            run = root / ("v3-on" if enabled else "v3-off")
-            original = attach_cli(module, root / "v3-observer") if enabled else None
+            run = root / ("v3-" + mode)
+            observer_dir = root / ("v3-observer-platform" if mode == "platform_logs" else "v3-observer")
+            original = attach_cli(module, observer_dir, platform_logs=mode == "platform_logs") if enabled else None
             args = ["run", "--data", str(data), "--task", task_id, "--image", "fixture", "--output", str(run),
                     "--config", str(config), "--transport", "luna", "--allow-live"]
             start = time.perf_counter_ns()
@@ -267,8 +269,14 @@ def v3_fixture(root, source, manifest):
                                 "events": events})
     finally:
         server.shutdown(); server.server_close(); thread.join(timeout=3)
-    off, on = output_rows
+    off, on, configured = output_rows
     assert off["requests"] == on["requests"] and off["responses"] == on["responses"]
+    from_policy = (lambda p: {**p, "store": True,
+                             "reasoning": {**p["reasoning"], "summary": "auto"}})
+    assert configured["requests"] == [from_policy(p) for p in off["requests"]]
+    assert configured["responses"] == off["responses"]
+    platform_audit = audit_boundary(root / "v3-observer-platform", harness_events=configured["events"])
+    assert platform_audit["status"] == "verified", platform_audit
     assert len(on["requests"]) == 6 and on["exit_code"] == off["exit_code"] == 1
     # This fixture deliberately ends at the call budget. It never submits/trains.
     audit = audit_boundary(root / "v3-observer", harness_events=on["events"])
@@ -288,6 +296,8 @@ def v3_fixture(root, source, manifest):
             "external_model_calls": 0, "docker_executions": 0, "python_task_executions": 0,
             "workspace": "existing MemoryWorkspace test fixture", "expected_stop": "call_limit, not a successful task trial",
             "on_off_requests_equal": True, "on_off_responses_equal": True, "calls_off": 6, "calls_on": 6,
+            "platform_logs_requests": len(configured["requests"]),
+            "platform_logs_only_expected_settings_changed": True, "platform_logs_audit": platform_audit,
             "off_wall_ms": off["wall_ms"], "on_wall_ms": on["wall_ms"], "audit": audit,
             "first_request": {"contains_original_full_card": True, "contains_evaluation_contract": True,
                               "contains_entire_training_csv": False, "tools": len(on["requests"][0]["tools"]),

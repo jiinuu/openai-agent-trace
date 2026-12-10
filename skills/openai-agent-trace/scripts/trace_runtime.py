@@ -19,6 +19,11 @@ import sys
 import time
 from uuid import uuid4
 
+if __package__:
+    from .responses_logging import configure_response_logging
+else:
+    from responses_logging import configure_response_logging
+
 def json_digest(value):
     return hashlib.sha256(json.dumps(value, ensure_ascii=False, sort_keys=True,
                                      separators=(",", ":")).encode("utf-8")).hexdigest()
@@ -328,11 +333,7 @@ def response_fields(response):
 
 
 def call_responses(client, trace, call_id, *, raw=False, stream=False, platform_logs=True, **params):
-    if platform_logs:
-        params = {**params, "store": True}
-        reasoning = params.get("reasoning")
-        if isinstance(reasoning, dict) and reasoning.get("effort") != "none":
-            params["reasoning"] = {**reasoning, "summary": reasoning.get("summary") or "auto"}
+    params = configure_response_logging(params, platform_logs=platform_logs)
     if trace.path is None:
         if raw:
             http_response = client.responses.with_raw_response.create(**params)

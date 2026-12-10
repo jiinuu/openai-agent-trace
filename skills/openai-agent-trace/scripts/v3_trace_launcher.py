@@ -15,10 +15,12 @@ if __package__:
     from .boundary_trace import ObservedTransport
     from .task_input_trace import attest, checked_file, blob, V3_COMMIT
     from .execution_trace import ExecutionObserver, workspace_factory
+    from .responses_logging import ResponsesLogTransport
 else:
     from boundary_trace import ObservedTransport
     from task_input_trace import attest, checked_file, blob, V3_COMMIT
     from execution_trace import ExecutionObserver, workspace_factory
+    from responses_logging import ResponsesLogTransport
 
 
 def canonical_git_sources(source, files):
@@ -66,13 +68,15 @@ def manifest_from_git(root, *, commit=V3_COMMIT):
     return {"commit": commit, "files": files, "origin": "local_git_object_database"}
 
 
-def attach_cli(module, directory, *, execution=True):
+def attach_cli(module, directory, *, execution=True, platform_logs=True):
     """The actual attachment point: replace only the injected transport argument."""
     original = module.run_episode
     def observed_episode(**kwargs):
         observer = ObservedTransport(kwargs["transport"], directory,
                                      run_manifest=kwargs["output"] / "run_manifest.json")
-        changed = dict(kwargs, transport=observer)
+        enable_logs = platform_logs and kwargs.get("origin") == "luna"
+        logging_transport = ResponsesLogTransport(observer, platform_logs=enable_logs)
+        changed = dict(kwargs, transport=logging_transport)
         executor = None
         if execution:
             executor = ExecutionObserver(Path(directory).with_name(Path(directory).name + "-execution"), observer)
@@ -90,9 +94,16 @@ def attach_cli(module, directory, *, execution=True):
                             "transport_events": str(Path(directory).name + "/events.jsonl"),
                             "execution_events": str(Path(directory).name + "-execution/events.jsonl") if execution else None,
                             "harness_events": os.path.relpath(kwargs["output"] / "events.jsonl", base).replace(os.sep, "/"),
-                            "raw_bodies": "private_local_only"}
+                            "raw_bodies": "private_local_only",
+                            "responses_logs_policy": "platform_logs" if enable_logs else "preserve",
+                            "responses_logs_receipt": Path(directory).name + ".responses-logs.json"}
                 with Path(directory).with_name(Path(directory).name + ".bundle.json").open("x", encoding="utf-8") as handle:
                     json.dump(manifest, handle, ensure_ascii=False, indent=2)
+                receipt = {"schema": "responses-logs/1", "run_id": observer.run_id,
+                           "policy": manifest["responses_logs_policy"], "calls": logging_transport.receipts,
+                           "hosted_ui": "not_verified", "storage_verification": "not_retrieved"}
+                with Path(directory).with_name(Path(directory).name + ".responses-logs.json").open("x", encoding="utf-8") as handle:
+                    json.dump(receipt, handle, ensure_ascii=False, indent=2)
             except (OSError, TypeError, ValueError):
                 print("Could not save trace bundle index; inspect the individual journals.", file=sys.stderr)
     module.run_episode = observed_episode
@@ -106,6 +117,8 @@ def main(argv=None):
                         help="Optional existing manifest; otherwise verify the reviewed local Git commit")
     parser.add_argument("--trace-out", required=True, type=Path)
     parser.add_argument("--model-only", action="store_true", help="Disable workspace observation")
+    parser.add_argument("--preserve-response-settings", action="store_true",
+                        help="Keep original store/summary settings; default configures Responses Logs for live Luna")
     parser.add_argument("v3_args", nargs=argparse.REMAINDER)
     args = parser.parse_args(argv)
     forwarded = args.v3_args[1:] if args.v3_args[:1] == ["--"] else args.v3_args
@@ -117,7 +130,8 @@ def main(argv=None):
         with manifest.open("x", encoding="utf-8") as handle:
             json.dump(data, handle, ensure_ascii=False, indent=2)
     module = load_v3(args.v3_root, manifest)
-    original = attach_cli(module, args.trace_out, execution=not args.model_only)
+    original = attach_cli(module, args.trace_out, execution=not args.model_only,
+                          platform_logs=not args.preserve_response_settings)
     try:
         return module.cli(forwarded)
     finally:

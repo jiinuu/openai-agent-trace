@@ -32,7 +32,7 @@ flowchart TB
 <python> <skill>/scripts/boundary_trace.py render --trace-dir <observer-dir> --out <새-비공개-보기-폴더>/first-request.md
 ```
 
-V3 원본의 live opt-in은 그대로 필요함. launcher는 자격 정보를 읽거나 새 모델 요청을 추가하지 않음. 현재 V3의 `store=false`도 그대로 보존하므로 Platform Logs 저장을 켠 기능으로 소개하지 않음. 저장·추론 요약 요청 설정은 실험 조건 변경으로 명시해 별도로 검토함.
+V3 원본의 live opt-in은 그대로 필요함. launcher는 자격 정보를 읽거나 새 모델 요청을 추가하지 않음. 0.3.2 launcher는 live Luna 호출에 공통 Responses Logs 설정을 적용한 뒤 수동 관측기인 `ObservedTransport`로 전달함. 따라서 위의 무변경 설명은 관측기 자체에 대한 것임. 저장·요약을 포함해 원래 요청을 그대로 재현하려면 `--preserve-response-settings`를 사용함. [실제 전송 설정과 재조회 검증](responses-logs.md)을 확인함.
 
 관측 장애는 원래 반환값·예외를 바꾸거나 모델 재시도를 만들지 않음. 저장 실패는 health 상태와 제한된 stderr 경고로 표시함. 디스크 전체가 쓸 수 없으면 진단 파일도 남지 않을 수 있으므로 호출자의 stderr·메모리 상태를 함께 확인함. 이 동기 observer를 async API에 그대로 적용하지 않음.
 
