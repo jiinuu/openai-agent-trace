@@ -293,14 +293,20 @@ def observe_stream(client, trace, call_id, params):
     terminal = None
     terminal_type = None
     count = 0
+    started = previous = time.perf_counter_ns()
     try:
         with client.responses.create(**params, stream=True) as stream:
             for event in stream:
+                received_ns = time.perf_counter_ns()
+                received_at = datetime.now(timezone.utc).isoformat()
                 count += 1
                 observed_response = getattr(event, "response", None)
-                trace.emit("stream_receipt", call_id=call_id, sequence_number=getattr(event, "sequence_number", None),
+                event_id = trace.emit("stream_receipt", call_id=call_id, sequence_number=getattr(event, "sequence_number", None),
+                           received_index=count, received_at=received_at, arrival_ns=received_ns-started, gap_ns=received_ns-previous,
                            event_type=event.type, response_id=getattr(observed_response, "id", None),
                            item_id=getattr(event, "item_id", None))
+                trace.json_body(event_id, event=event)
+                previous = received_ns
                 if event.type in STREAM_TERMINALS:
                     terminal = observed_response
                     terminal_type = event.type

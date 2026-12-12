@@ -211,6 +211,21 @@ class ObservedTransport:
         # Include the closing guard's measured cost in the persisted health.
         self._guard(self._health)
 
+    def stream_record(self, kind, *, event=None, **values):
+        def record():
+            if self.trace is None:
+                return
+            details = dict(values)
+            if event is not None:
+                details.update({key:event[key] for key in
+                    ("sequence_number", "item_id", "output_index", "content_index", "summary_index") if key in event})
+                details["event_type"] = event["type"]
+                if isinstance(event.get("delta"), str):
+                    details["delta_chars"] = len(event["delta"])
+                details.update(self._blob(event))
+            self._emit(kind, call_id=self.last_call_id, **details)
+        self._guard(record)
+
 
 def read_body(directory, row):
     path = Path(directory) / row["body_ref"]
@@ -271,6 +286,22 @@ def audit_boundary(directory, *, harness_events=None):
             by_call.setdefault(row["call_id"], {})[row["kind"]] = body
         except (OSError, ValueError, KeyError, TypeError):
             issues.append("missing_or_corrupt_body")
+    stream_calls = [call for call,pair in by_call.items() if pair.get("boundary_request",{}).get("stream") is True]
+    if __package__:
+        from .streaming_transport import stream_report
+    else:
+        from streaming_transport import stream_report
+    streams = stream_report(rows, stream_calls)
+    for row in (r for r in rows if r["kind"] == "stream_receipt"):
+        try:
+            read_body(directory, row)
+        except (OSError, ValueError, KeyError, TypeError):
+            issues.append("missing_or_corrupt_stream_body")
+    for stream in streams:
+        if (not stream["end_count_matches"] or not stream["receipt_order_valid"] or
+                stream["terminal"] not in {"response.completed","response.incomplete","response.failed"} or
+                any(stream[k] != 0 for k in ("sequence_gaps","duplicate_receipts","out_of_order"))):
+            issues.append("stream_incomplete_or_sequence_problem")
     for row in requests + responses + [r for r in rows if r.get("kind") == "feedback_in_transport_input"]:
         if start_map.get(row.get("parent_span_id")) != row.get("call_id"):
             issues.append("wrong_event_parent")
@@ -324,7 +355,9 @@ def audit_boundary(directory, *, harness_events=None):
                               for (op, status), count in metrics.items()],
             "usage": {"unique_response_ids": len(seen), "measured_tokens": tokens,
                       "unmeasured_responses": unknown, "money": "not_estimated"},
-            "network_delivery": "not_verified", "http_request_id": "unavailable",
+            "streaming": streams,
+            "network_delivery": "not_verified",
+            "http_request_id": "captured" if any(r.get("request_id") for r in rows if r["kind"]=="http_response") else "unavailable",
             "raw_bodies": "private_local_only"}
 
 

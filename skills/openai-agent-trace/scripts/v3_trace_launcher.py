@@ -4,6 +4,7 @@ No harness source files are edited. The existing CLI still owns credentials,
 model selection, budgets, tools, execution and evaluation. Raw traces stay local.
 """
 import argparse
+from contextlib import nullcontext
 import importlib.util
 import json
 import os
@@ -16,11 +17,13 @@ if __package__:
     from .task_input_trace import attest, checked_file, blob, V3_COMMIT
     from .execution_trace import ExecutionObserver, workspace_factory
     from .responses_logging import ResponsesLogTransport
+    from .streaming_transport import StreamingTransport, streaming_provider
 else:
     from boundary_trace import ObservedTransport
     from task_input_trace import attest, checked_file, blob, V3_COMMIT
     from execution_trace import ExecutionObserver, workspace_factory
     from responses_logging import ResponsesLogTransport
+    from streaming_transport import StreamingTransport, streaming_provider
 
 
 def canonical_git_sources(source, files):
@@ -74,8 +77,11 @@ def attach_cli(module, directory, *, execution=True, platform_logs=True):
     def observed_episode(**kwargs):
         observer = ObservedTransport(kwargs["transport"], directory,
                                      run_manifest=kwargs["output"] / "run_manifest.json")
+        if isinstance(kwargs["transport"], StreamingTransport):
+            kwargs["transport"].bind_trace(observer)
         enable_logs = platform_logs and kwargs.get("origin") == "luna"
-        logging_transport = ResponsesLogTransport(observer, platform_logs=enable_logs)
+        logging_transport = ResponsesLogTransport(observer, platform_logs=enable_logs,
+            stream=isinstance(kwargs["transport"], StreamingTransport))
         changed = dict(kwargs, transport=logging_transport)
         executor = None
         if execution:
@@ -117,6 +123,7 @@ def main(argv=None):
                         help="Optional existing manifest; otherwise verify the reviewed local Git commit")
     parser.add_argument("--trace-out", required=True, type=Path)
     parser.add_argument("--model-only", action="store_true", help="Disable workspace observation")
+    parser.add_argument("--stream", action="store_true", help="Use one streaming HTTP request and record every SSE frame")
     parser.add_argument("--preserve-response-settings", action="store_true",
                         help="Keep original store/summary settings; default configures Responses Logs for live Luna")
     parser.add_argument("v3_args", nargs=argparse.REMAINDER)
@@ -133,7 +140,8 @@ def main(argv=None):
     original = attach_cli(module, args.trace_out, execution=not args.model_only,
                           platform_logs=not args.preserve_response_settings)
     try:
-        return module.cli(forwarded)
+        with streaming_provider(module.v2) if args.stream else nullcontext():
+            return module.cli(forwarded)
     finally:
         module.run_episode = original
 

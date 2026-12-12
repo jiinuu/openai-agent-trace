@@ -1,5 +1,11 @@
 # OpenAI Agent Trace
 
+**Extended skill 0.4.0:** The V3 launcher supports explicit `--stream`.
+It records SSE arrival times and server/client sequences, returns the terminal Response to the existing loop,
+and audits missing, duplicate and reversed events.
+See [field meanings](skills/openai-agent-trace/references/trace-fields.md) and
+[the real V3 casting verification](docs/verification/v3-stream-20261212.md).
+
 Agent Skills for verifiable OpenAI model-call records. Start with the lightweight edition when your harness already records code and tool execution.
 
 ## Install

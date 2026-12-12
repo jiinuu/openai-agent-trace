@@ -24,5 +24,6 @@ python3 -m unittest discover -s tests -v
 - [Read a run and hand off a failure case](references/evidence.md)
 - [Prepare and trace PR45 public task inputs before V3 integration](references/task-input.md)
 - [Connect actual V3 model/Docker execution records, audit and reproduce the live diagnostic](references/v3-runtime.md)
+- [Read streaming, token, timing and body-integrity fields](references/trace-fields.md)
 
 Do not commit generated trace files or summary text. The included response fixture is synthetic.

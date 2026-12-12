@@ -2,7 +2,7 @@
 name: openai-agent-trace
 description: Instrument and verify an existing OpenAI agent's observable execution, including Responses Logs, local model/tool I/O, NeMo Relay, Agents SDK, and OpenTelemetry/Phoenix. Use for a working trace stack, missing logs, readable trace viewers, or replaying saved records. Does not recover private chain-of-thought.
 metadata:
-  version: "0.3.3"
+  version: "0.4.0"
 ---
 
 # OpenAI Agent Trace
@@ -18,6 +18,8 @@ For newly instrumented live OpenAI runs, configure Responses Logs at the actual 
 Default to local capture at the existing model/execution boundaries. Installing or validating this skill does not require background services, remote export or a project ignore-file edit. The optional complete stack is for user-requested collector services; its service startup and ignore protection require explicit CLI options, and OpenAI metadata export remains separately opt-in. Preserve existing authorization rather than asking again for already requested destinations.
 
 ## Choose the path
+
+For streaming on the reviewed V3 runner, add `--stream` to the launcher. This selects the SSE transport, records each complete event as it is read, and returns the terminal Response to the existing loop. It sets `stream=true` on the wire. A JSON-only transport needs this reader to handle streaming. See [the field guide](references/trace-fields.md) for arrival times, sequences, tokens and integrity references. The SDK helper also supports `stream=True`.
 
 | Starting point | Action |
 |---|---|

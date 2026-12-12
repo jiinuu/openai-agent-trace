@@ -33,15 +33,19 @@ def response_log_fields(response):
 
 class ResponsesLogTransport:
     """Apply policy, then call the observed original transport exactly once."""
-    def __init__(self, transport, *, platform_logs=True):
+    def __init__(self, transport, *, platform_logs=True, stream=False):
         self.transport = transport
         self.platform_logs = platform_logs
+        self.stream = stream
         self.receipts = []
 
     def __call__(self, payload, timeout):
         actual = configure_response_logging(payload, platform_logs=self.platform_logs)
+        if self.stream:
+            actual = {**actual, "stream": True}
         reasoning = actual.get("reasoning") or {}
         receipt = {"call_number": len(self.receipts) + 1, "store_requested": actual.get("store"),
+                   "stream_requested": actual.get("stream", False),
                    "summary_requested": reasoning.get("summary") if isinstance(reasoning, dict) else None,
                    "storage_verification": "not_retrieved", "transport_status": "started"}
         self.receipts.append(receipt)
