@@ -1,0 +1,42 @@
+{
+  "status": "verified",
+  "issues": [],
+  "run_id": "luna-ping-sample-replay-20261213",
+  "calls": 2,
+  "responses": 2,
+  "feedback_links": 1,
+  "counts": {
+    "completed": 2,
+    "new_body_bytes": 10319,
+    "observer_ns": 12951800,
+    "reused_blobs": 0,
+    "started": 2,
+    "transport_errors": 0,
+    "transport_ns": 7600,
+    "write_errors": 0
+  },
+  "disk_bytes": 17718,
+  "metric_series": [
+    {
+      "labels": {
+        "operation": "model_call",
+        "status": "ok"
+      },
+      "count": 2
+    }
+  ],
+  "usage": {
+    "unique_response_ids": 2,
+    "measured_tokens": 423,
+    "unmeasured_responses": 0,
+    "money": "not_estimated"
+  },
+  "stream_deltas": {
+    "counts": {},
+    "issues": {}
+  },
+  "streaming": [],
+  "network_delivery": "not_verified",
+  "http_request_id": "unavailable",
+  "raw_bodies": "private_local_only"
+}

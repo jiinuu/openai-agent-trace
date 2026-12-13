@@ -1,0 +1,18 @@
+{
+  "sample_kind": "replayed_real_responses",
+  "live_model_calls_when_creating_sample": 0,
+  "historical_live_model": "gpt-6-luna",
+  "historical_live_effort": "low",
+  "original_call_numbers": [
+    1,
+    2
+  ],
+  "capture_tool": "openai-agent-trace/scripts/boundary_trace.py",
+  "capture_script_sha256": "c3e1a1af5301cc3f7336739bda3315be5eec08ce4c3e072f61ac8f01e0ef3de8",
+  "events_ts_meaning": "sample replay capture time; not original network time",
+  "transport_ns_meaning": "local replay time; not actual API latency",
+  "source_response_ids": [
+    "resp_0bc8f0b33c4d4088006b1e5cf2460087d09b63117bd747abad",
+    "resp_0bc8f0b33c4d4088006b1e5cf4ec4c87d0b79fd4010a69d1dc"
+  ]
+}
