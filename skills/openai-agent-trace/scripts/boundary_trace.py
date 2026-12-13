@@ -17,8 +17,10 @@ import time
 
 if __package__:
     from .trace_runtime import TraceLog
+    from .stream_deltas import audit_deltas, describe
 else:
     from trace_runtime import TraceLog
+    from stream_deltas import audit_deltas, describe
 
 VERSION = "0.2.0"
 SECRET = re.compile(r"\b(?:sk-(?:proj-|svcacct-|admin-)?|ghp_|github_pat_|vcp_)[\w-]{16,}")
@@ -216,14 +218,13 @@ class ObservedTransport:
             if self.trace is None:
                 return
             details = dict(values)
+            delta = None
             if event is not None:
-                details.update({key:event[key] for key in
-                    ("sequence_number", "item_id", "output_index", "content_index", "summary_index") if key in event})
-                details["event_type"] = event["type"]
-                if isinstance(event.get("delta"), str):
-                    details["delta_chars"] = len(event["delta"])
+                fields, delta = describe(event)
+                details.update(fields)
                 details.update(self._blob(event))
-            self._emit(kind, call_id=self.last_call_id, **details)
+            event_id = self._emit(kind, call_id=self.last_call_id, **details)
+            self.trace.stream_delta(event_id, self.last_call_id, details, delta)
         self._guard(record)
 
 
@@ -292,6 +293,9 @@ def audit_boundary(directory, *, harness_events=None):
     else:
         from streaming_transport import stream_report
     streams = stream_report(rows, stream_calls)
+    deltas, _ = audit_deltas(directory, rows)
+    if deltas["issues"]:
+        issues.append("missing_or_corrupt_stream_delta")
     for row in (r for r in rows if r["kind"] == "stream_receipt"):
         try:
             read_body(directory, row)
@@ -355,7 +359,7 @@ def audit_boundary(directory, *, harness_events=None):
                               for (op, status), count in metrics.items()],
             "usage": {"unique_response_ids": len(seen), "measured_tokens": tokens,
                       "unmeasured_responses": unknown, "money": "not_estimated"},
-            "streaming": streams,
+            "stream_deltas": deltas, "streaming": streams,
             "network_delivery": "not_verified",
             "http_request_id": "captured" if any(r.get("request_id") for r in rows if r["kind"]=="http_response") else "unavailable",
             "raw_bodies": "private_local_only"}

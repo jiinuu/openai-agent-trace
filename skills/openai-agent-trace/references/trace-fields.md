@@ -1,4 +1,4 @@
-# 스킬 수집 필드와 읽는 방법 · 0.4.0
+# 스킬 수집 필드와 읽는 방법 · 0.5.0
 
 실험의 API 호출과 실행기에 스킬을 연결했을 때의 수집 범위입니다.
 요청·응답 본문은 로컬에 저장하고 이벤트에서 파일 참조로 연결합니다.
@@ -25,9 +25,9 @@ API가 반환하지 않은 정보는 미반환·미확인으로 표시합니다.
 
 ### 스트리밍 도착 기록
 
-`stream=false`는 전체 응답을 한 번에 받습니다.
-`stream=true`는 SSE 이벤트를 순서대로 받습니다.
-V3 launcher에 `--stream`을 추가하면 스트리밍 전송과 이벤트 기록을 함께 활성화합니다.
+SDK의 `call_responses()`와 V3 실행기는 기본적으로 `stream=True`를 사용합니다.
+수신한 조각은 즉시 기록하고 기존 하네스에는 최종 응답을 전달합니다.
+한 번에 전체 응답을 받으려면 SDK에서 `stream=False`, V3에서 `--no-stream`을 지정합니다.
 
 | 기록 | 실제 필드 | 해석 |
 |---|---|---|
@@ -37,6 +37,9 @@ V3 launcher에 `--stream`을 추가하면 스트리밍 전송과 이벤트 기�
 | 도착 시각 | `received_at`, 이벤트 `ts` | received_at은 클라이언트가 SSE 프레임을 읽은 시각. ts는 로그 기록 시각 |
 | 요청 후 경과 | `arrival_ns` | HTTP 요청 전부터 해당 이벤트를 읽기까지 경과한 ns |
 | 직전과 간격 | `gap_ns` | 직전 이벤트와의 경과 ns. 첫 이벤트는 요청 시작 기준 |
+| 본문 연결 | `event_id`, `run_id`, `attempt_id`, `call_id`, `response_id` | 같은 이벤트와 비공개 본문 연결. 응답 ID는 확인된 시점부터 기록 |
+| 출력 구분 | `item_id`, `output_index`, `summary_index`, `content_index` | 같은 호출의 서로 다른 요약·메시지를 분리 |
+| 본문과 검증값 | `delta_kind`, `delta`, `delta_sha256` | 조각 종류와 실제 문자열. 본문과 해시는 로컬 전용 파일에 저장 |
 | 조각 크기 | `delta_chars` | delta 텍스트의 문자 수. 토큰 수로 해석하지 않음 |
 | HTTP 헤더 | `kind=http_response`, `http_status`, `request_id`, `headers_ns` | 응답 헤더 수신 시점과 HTTP 상태. x-request-id가 있을 때 저장 |
 | 스트림 종료 | `kind=stream_end`, `received`, `status`, `stream_ns`, `error_type` | 이벤트 수·종료 이벤트·소요시간. 중간 단절은 terminal_unobserved |
@@ -47,6 +50,37 @@ V3 launcher에 `--stream`을 추가하면 스트리밍 전송과 이벤트 기�
 스트리밍의 transport_ns에는 중간 이벤트를 저장하는 관측 비용도 포함됩니다.
 이벤트 원문은 로컬 본문 참조로 연결하고 최종 응답의 usage를 한 번 집계합니다.
 연결이 끊겨도 이미 읽은 이벤트를 보존하며, 새 모델 호출로 자동 재시도하지 않습니다.
+
+### 어느 파일에서 코드를 확인하나요?
+
+`events.jsonl`에는 순서와 시간을 기록합니다.
+같은 폴더의 **`stream-deltas.jsonl`**에는 본문을 한 줄에 한 조각씩 저장합니다.
+`event_id`로 두 기록을 연결할 수 있습니다.
+
+| API 이벤트 | `delta_kind` | 기록하는 내용 |
+|---|---|---|
+| `response.reasoning_summary_text.delta` | `reasoning_summary` | OpenAI가 반환한 공식 추론 요약 |
+| `response.output_text.delta` | `output_text` | 답변과 Python 코드 블록의 들여쓰기·줄바꿈 |
+| `response.code_interpreter_call_code.delta` | `code_interpreter_code` | Code Interpreter에 보낸 코드 |
+| `response.function_call_arguments.delta` | `function_arguments` | 도구에 전달하는 인자. 조각을 합친 뒤 JSON 해석 |
+| `response.custom_tool_call_input.delta` | `custom_tool_input` | 사용자 정의 도구에 전달하는 입력 |
+
+예를 들어 공식 요약 하나가 100조각으로 도착할 수 있습니다.
+`summary_fragments`는 최종 요약 항목 수이고 `chunks.reasoning_summary`는 조각 수입니다.
+요약이 반환되지 않으면 개수를 늘리거나 추론 내용을 추정하지 않습니다.
+생성한 코드의 실제 실행 여부와 표준 출력은 아래 Docker 실행 기록에서 확인합니다.
+
+```sh
+python SKILL/scripts/stream_deltas.py TRACE_DIR
+python SKILL/scripts/stream_deltas.py TRACE_DIR --call-id CALL_ID --out PRIVATE.json
+```
+
+첫 명령은 본문을 출력하지 않고 개수와 상태를 확인합니다.
+두 번째 명령은 지정한 호출을 항목별로 합쳐 새 로컬 파일에 저장합니다.
+`TRACE_DIR`에는 SDK 로그 폴더, V3의 `observer` 폴더 또는 이벤트 파일 경로를 넣습니다.
+서버 순번을 확인할 수 없거나 누락·중복·손상·중단이 있으면 `partial`로 표시합니다.
+이전 버전은 원본 스트림 이벤트가 남은 경우에만 조각을 복원합니다.
+요약과 도구 입력에는 민감한 정보가 포함될 수 있으므로 파일을 공개하거나 원격으로 공유하지 않습니다.
 
 ## 2. Docker 실행
 

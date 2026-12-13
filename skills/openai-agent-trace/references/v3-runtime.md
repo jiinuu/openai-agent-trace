@@ -1,4 +1,4 @@
-# V3 실행기·Docker 기록 연결 · 0.4.0
+# V3 실행기·Docker 기록 연결 · 0.5.0
 
 기존 실행 인자와 모델·도구·예산을 유지하면서 전송 함수와 workspace를 감쌉니다. 0.3.2부터 live Luna 요청에는 Responses Logs 설정을 적용합니다. 설치만으로 임의 실행기가 자동 계측되지는 않습니다. 이 연결은 동기식 V3 실행기에 해당하며, 비동기·다중 모델 호출 실행기는 별도 어댑터 검증이 필요합니다.
 
@@ -25,10 +25,10 @@ Git clone이 아닌 검토 소스 snapshot에서는 `--source-manifest SOURCE_MA
 
 ## 하나의 실행에 연결되는 파일
 
-스트리밍을 사용할 때는 launcher의 `--stream`을 추가합니다. 예를 들어
-`v3_trace_launcher.py --stream --v3-root ... --trace-out ... -- run ...`입니다.
-러너와 Docker의 실행 루프·도구·예산은 유지하며 전송 방식만 SSE로 바뀝니다.
-기본 실행에는 이 옵션을 자동 추가하지 않습니다.
+V3 실행기는 Luna 호출에서 스트리밍을 기본으로 사용합니다.
+`--stream`은 계속 사용할 수 있으며, 끄려면 `--no-stream`을 지정합니다.
+`--preserve-response-settings`는 저장·요약 설정에만 적용됩니다.
+도구와 실행 예산은 기존 하네스가 관리합니다.
 한 호출당 POST는 한 번이며, 끊긴 스트림을 새 모델 요청으로 재시도하지 않습니다.
 
 각 `stream_receipt`는 `received_at`, `received_index`, `sequence_number`,
@@ -41,6 +41,8 @@ Git clone이 아닌 검토 소스 snapshot에서는 `--source-manifest SOURCE_MA
 
 감사 명령은 `streaming[]`에 수신 개수·순번 누락·중복·역전·종료 상태를 보고합니다.
 서버 순번이 없으면 누락 검증은 미확인으로 표시합니다.
+본문 조각은 `observer/stream-deltas.jsonl`에 저장합니다.
+`python SKILL/scripts/stream_deltas.py NEW_TRACE/observer`로 검증할 수 있습니다.
 원문 이벤트는 로컬 `blobs/*.json`에 저장되며, 원격 전송에는 별도 허용 필드가 필요합니다.
 [필드 설명과 검증 결과](trace-fields.md)를 확인합니다.
 

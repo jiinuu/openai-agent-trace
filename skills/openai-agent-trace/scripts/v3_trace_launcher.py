@@ -17,13 +17,13 @@ if __package__:
     from .task_input_trace import attest, checked_file, blob, V3_COMMIT
     from .execution_trace import ExecutionObserver, workspace_factory
     from .responses_logging import ResponsesLogTransport
-    from .streaming_transport import StreamingTransport, streaming_provider
+    from .streaming_transport import streaming_provider
 else:
     from boundary_trace import ObservedTransport
     from task_input_trace import attest, checked_file, blob, V3_COMMIT
     from execution_trace import ExecutionObserver, workspace_factory
     from responses_logging import ResponsesLogTransport
-    from streaming_transport import StreamingTransport, streaming_provider
+    from streaming_transport import streaming_provider
 
 
 def canonical_git_sources(source, files):
@@ -77,11 +77,8 @@ def attach_cli(module, directory, *, execution=True, platform_logs=True):
     def observed_episode(**kwargs):
         observer = ObservedTransport(kwargs["transport"], directory,
                                      run_manifest=kwargs["output"] / "run_manifest.json")
-        if isinstance(kwargs["transport"], StreamingTransport):
-            kwargs["transport"].bind_trace(observer)
         enable_logs = platform_logs and kwargs.get("origin") == "luna"
-        logging_transport = ResponsesLogTransport(observer, platform_logs=enable_logs,
-            stream=isinstance(kwargs["transport"], StreamingTransport))
+        logging_transport = ResponsesLogTransport(observer, platform_logs=enable_logs)
         changed = dict(kwargs, transport=logging_transport)
         executor = None
         if execution:
@@ -101,6 +98,7 @@ def attach_cli(module, directory, *, execution=True, platform_logs=True):
                             "execution_events": str(Path(directory).name + "-execution/events.jsonl") if execution else None,
                             "harness_events": os.path.relpath(kwargs["output"] / "events.jsonl", base).replace(os.sep, "/"),
                             "raw_bodies": "private_local_only",
+                            "stream_requested": logging_transport.stream,
                             "responses_logs_policy": "platform_logs" if enable_logs else "preserve",
                             "responses_logs_receipt": Path(directory).name + ".responses-logs.json"}
                 with Path(directory).with_name(Path(directory).name + ".bundle.json").open("x", encoding="utf-8") as handle:
@@ -123,7 +121,8 @@ def main(argv=None):
                         help="Optional existing manifest; otherwise verify the reviewed local Git commit")
     parser.add_argument("--trace-out", required=True, type=Path)
     parser.add_argument("--model-only", action="store_true", help="Disable workspace observation")
-    parser.add_argument("--stream", action="store_true", help="Use one streaming HTTP request and record every SSE frame")
+    parser.add_argument("--stream", action=argparse.BooleanOptionalAction, default=True,
+                        help="Record SSE by default. Use --no-stream for a single JSON response.")
     parser.add_argument("--preserve-response-settings", action="store_true",
                         help="Keep original store/summary settings; default configures Responses Logs for live Luna")
     parser.add_argument("v3_args", nargs=argparse.REMAINDER)

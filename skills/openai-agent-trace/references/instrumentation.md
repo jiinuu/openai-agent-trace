@@ -12,7 +12,7 @@ When the user requests Platform Logs, use one explicit setting for the workflow,
 
 ## Responses API loop
 
-Instrument the existing call once. Keep the requested model, instructions, tools, streaming mode, and reasoning effort. Preserve the storage setting for local-only runs.
+Instrument the existing call once. Keep the requested model, instructions, tools and reasoning effort. Default to `stream=True` unless the run explicitly fixes another mode. Use an SSE-aware transport and check the [private delta records](trace-fields.md). Preserve the storage setting for local-only runs.
 
 - Before the call, persist requested settings and an application `call_id`. Set `store=True` explicitly in the actual API request for Platform Logs. Merge `{"summary": "auto"}` into the existing `reasoning` object for supported reasoning efforts, preserving both `effort` and `mode`. Omit the summary setting for `effort="none"`. Verify model support and preserve the selected model and effort when a request fails.
 - After the call, capture the provider response ID, request ID (Python SDK `response._request_id` when available), returned model, status, latency, output item types, and usage. Keep HTTP success separate from response completion. For an exception, save the observed error stage, safe error class, HTTP status and request ID when available. Missing usage is unknown, not zero.

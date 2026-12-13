@@ -5,6 +5,11 @@ configured request must pass through the existing observer before transmission.
 """
 from __future__ import annotations
 
+if __package__:
+    from .streaming_transport import StreamingTransport
+else:
+    from streaming_transport import StreamingTransport
+
 
 def configure_response_logging(params, *, platform_logs=True):
     """Copy only changed containers; preserve model, effort, mode and tools."""
@@ -33,10 +38,14 @@ def response_log_fields(response):
 
 class ResponsesLogTransport:
     """Apply policy, then call the observed original transport exactly once."""
-    def __init__(self, transport, *, platform_logs=True, stream=False):
+    def __init__(self, transport, *, platform_logs=True, stream=None):
         self.transport = transport
         self.platform_logs = platform_logs
-        self.stream = stream
+        # Only an SSE-aware reader can safely consume a streamed response.
+        wire = getattr(transport, "transport", transport)
+        self.stream = isinstance(wire, StreamingTransport) if stream is None else stream
+        if self.stream and isinstance(wire, StreamingTransport) and hasattr(transport, "stream_record"):
+            wire.bind_trace(transport)
         self.receipts = []
 
     def __call__(self, payload, timeout):

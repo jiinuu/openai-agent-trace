@@ -19,11 +19,13 @@ if __package__:
     from .execution_trace import audit_execution
     from .v3_trace_launcher import load_v3, attach_cli
     from .responses_logging import verify_stored_response
+    from .streaming_transport import StreamingTransport
 else:
     from boundary_trace import audit_boundary, read_body
     from execution_trace import audit_execution
     from v3_trace_launcher import load_v3, attach_cli
     from responses_logging import verify_stored_response
+    from streaming_transport import StreamingTransport
 
 
 INSTRUCTION = """This is a small TRACE INTEGRATION DIAGNOSTIC on synthetic data, not a benchmark.
@@ -137,18 +139,19 @@ def main():
     public = data / task_id / "public"
     card = synthetic_card(task_id)
     card["objective"]["statement"] = INSTRUCTION
-    original = attach_cli(module, args.out / "observer")
-    send = module.v2.provider(key, endpoint)
+    class DiagnosticStream(StreamingTransport):
+        def __call__(self, payload, timeout):
+            nonlocal count
+            count += 1
+            print(json.dumps({"phase": "live_model_call", "call": count}), flush=True)
+            try:
+                return super().__call__(payload, timeout)
+            except RuntimeError as error:
+                match = re.fullmatch(r"Responses API HTTP (\d{3})", str(error))
+                raise DiagnosticBlocked(match.group(1) if match else "transport_error") from None
     count = 0
-    def transport(payload, timeout):
-        nonlocal count
-        count += 1
-        print(json.dumps({"phase": "live_model_call", "call": count}), flush=True)
-        try:
-            return send(payload, timeout)
-        except RuntimeError as error:
-            match = re.fullmatch(r"Responses API HTTP (\d{3})", str(error))
-            raise DiagnosticBlocked(match.group(1) if match else "transport_error") from None
+    transport = DiagnosticStream(key, endpoint)
+    original = attach_cli(module, args.out / "observer")
     try:
         result = module.run_episode(card=card, adapter="synthetic", public=public, image=image,
                                     output=args.out / "run", policy="self-debug",

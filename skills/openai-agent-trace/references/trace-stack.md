@@ -62,14 +62,13 @@ trace = TraceLog(Path(private_run_dir) / "events.jsonl", run_id, attempt_id, har
 client = OpenAI(**existing_client_options, **observed_client_options(True))
 response, raw_http = call_responses(
     client, trace, call_id,
-    stream=trace_profile["streaming"],
     **existing_response_parameters,
 )
 ```
 
-`call_responses` makes the original call once. By default it sets `store=true` and requests `summary=auto` when a reasoning configuration exists and the effort is not `none`. It preserves effort/mode and existing headers. For an explicitly local-only workflow pass `platform_logs=False`. Check model support first; do not switch models, downgrade effort, retry an invalid prompt, or remove storage merely to make the test pass. Preserve the existing streaming choice for a fixed benchmark; enable SSE when preparing a new tracing protocol. There is no internal-CoT access.
+`call_responses` makes the original call once. By default it sets `stream=true`, `store=true` and requests `summary=auto` when a reasoning configuration exists and the effort is not `none`. It preserves effort/mode and existing headers. For an explicitly local-only workflow pass `platform_logs=False`. Check model support first; do not switch models, downgrade effort, retry an invalid prompt, or remove storage merely to make the test pass. Pass `stream=False` explicitly to reproduce a fixed non-streaming benchmark. There is no internal-CoT access.
 
-The adapter records request settings, the complete header-free JSON input, response body, IDs, usage, official summary count, and stream receipts when streaming. HTTP hooks record actual transport attempts and a private header-free wire body. Full input/output are private sidecars; credential-looking strings are redacted. A body serialization/write failure appears in collector health instead of being hidden as a successful capture. The original model exception remains the original exception.
+The adapter records request settings, the complete header-free JSON input, response body, IDs, usage, official summary count, and stream receipts. For each supported delta it writes the private text to `stream-deltas.jsonl`. Use [the field guide](trace-fields.md) to reassemble each output part in receipt order. HTTP hooks record actual transport attempts and a private header-free wire body. Full input/output are private sidecars; credential-looking strings are redacted. A body serialization/write failure appears in collector health instead of being hidden as a successful capture. The original model exception remains the original exception.
 
 Wrap the executor where it actually runs, not where a model mentions code:
 

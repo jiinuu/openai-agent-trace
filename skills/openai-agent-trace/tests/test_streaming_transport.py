@@ -8,6 +8,7 @@ import unittest
 
 from scripts.boundary_trace import ObservedTransport, audit_boundary
 from scripts.streaming_transport import StreamingTransport, StreamProtocolError, stream_report
+from scripts.stream_deltas import DELTA_FILE, replay
 from scripts.v3_trace_launcher import attach_cli
 
 
@@ -60,6 +61,13 @@ class StreamingTests(unittest.TestCase):
             self.assertEqual(receipts[1]["delta_chars"],3)
             self.assertEqual(audit["http_request_id"],"captured")
             self.assertNotIn("가나다",(Path(tmp)/"trace/events.jsonl").read_text())
+            report = replay(Path(tmp)/"trace")
+            self.assertEqual(report["chunks"], {"function_arguments": 1})
+            self.assertEqual(report["segments"][0]["text"], "가나다")
+            self.assertEqual(report["segments"][0]["event_ids"], [receipts[1]["event_id"]])
+            self.assertEqual(audit["stream_deltas"]["counts"], {"function_arguments": 1})
+            (Path(tmp)/"trace"/DELTA_FILE).write_text("", encoding="utf-8")
+            self.assertIn("missing_or_corrupt_stream_delta", audit_boundary(Path(tmp)/"trace")["issues"])
 
     def test_truncated_stream_keeps_partial_evidence_and_never_retries(self):
         opener=Opener(self.events()[:2],partial=b'data: {"type":"response.completed"')

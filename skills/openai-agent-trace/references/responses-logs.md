@@ -1,6 +1,6 @@
 # Responses Logs: configure the request that is actually sent
 
-`scripts/responses_logging.py` owns the shared request policy used by both paths below. It sets `store=true`; for an existing reasoning object with effort other than `none`, it fills a missing summary with `auto`. An explicit nonempty summary setting, model, effort, mode, tools, budgets and streaming choice are preserved. It does not guess reasoning support when no reasoning object exists. Unsupported settings or organization storage restrictions are reported; do not silently disable storage/summary or retry the model to make tracing pass.
+`scripts/responses_logging.py` owns the shared request policy used by both paths below. It sets `store=true`; for an existing reasoning object with effort other than `none`, it fills a missing summary with `auto`. An explicit nonempty summary setting, model, effort, mode, tools and budgets are preserved. The SDK helper and V3 launcher default to streaming. Explicit non-streaming runs use `stream=False` or `--no-stream` independently of the storage policy. It does not guess reasoning support when no reasoning object exists. Unsupported settings or organization storage restrictions are reported; do not silently disable storage/summary or retry the model to make tracing pass.
 
 ## SDK loop
 
@@ -8,7 +8,7 @@ Use `trace_runtime.call_responses(existing_client, trace, call_id, **existing_pa
 
 ## Existing transport or V3
 
-The V3 launcher applies the policy to `origin=luna` calls before `ObservedTransport` records the request. It then calls the original transport once. Mock calls are unchanged. `observer.responses-logs.json` records requested settings, provider IDs and returned summary availability; the bundle links that receipt. The original runner source and its historical files are not edited.
+The V3 launcher applies the policy to `origin=luna` calls before `ObservedTransport` records the request. It calls the SSE transport once and returns the final Response. [Private delta files](trace-fields.md) retain received summary, text/code and tool input pieces. Mock calls are unchanged. `observer.responses-logs.json` records requested settings, provider IDs and returned summary availability; the bundle links that receipt. The original runner source and its historical files are not edited.
 
 ```sh
 python SKILL/scripts/v3_trace_launcher.py --v3-root REPO --trace-out NEW_TRACE/observer -- run ORIGINAL_V3_ARGUMENTS
@@ -17,10 +17,10 @@ python SKILL/scripts/v3_trace_launcher.py --v3-root REPO --trace-out NEW_TRACE/o
 Explicit preserve mode, including reproduction of old `store=false` runs:
 
 ```sh
-python SKILL/scripts/v3_trace_launcher.py --preserve-response-settings --v3-root REPO --trace-out NEW_TRACE/observer -- run ORIGINAL_V3_ARGUMENTS
+python SKILL/scripts/v3_trace_launcher.py --preserve-response-settings --no-stream --v3-root REPO --trace-out NEW_TRACE/observer -- run ORIGINAL_V3_ARGUMENTS
 ```
 
-For an existing synchronous non-V3 transport, explicitly compose `ResponsesLogTransport(ObservedTransport(original_transport, ...))`. `ObservedTransport` by itself remains a passive observer and does not change requests. Asynchronous and multi-provider loops need an adapter test; do not assume the V3-specific sequential call-ID mapping applies.
+For a custom synchronous runner, compose `ResponsesLogTransport(ObservedTransport(original_transport, ...))`. A bundled `StreamingTransport` automatically activates SSE and binds its observer. A plain JSON transport keeps its original streaming choice. Connect an SSE reader before enabling streaming for a custom transport. `ObservedTransport` alone leaves requests unchanged. Verify asynchronous and multi-provider loops separately.
 
 ## Verification and limits
 

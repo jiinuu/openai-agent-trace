@@ -24,9 +24,15 @@ from urllib.request import build_opener, ProxyHandler
 from uuid import uuid4
 import venv
 
+if __package__:
+    from .stream_deltas import audit_deltas
+else:
+    from stream_deltas import audit_deltas
+
+
 SKILL = Path(__file__).resolve().parents[1]
 RUNTIME_FINGERPRINT = hashlib.sha256(b"".join((SKILL / "scripts" / name).read_bytes()
-    for name in ("trace_stack.py", "trace_runtime.py", "trace_exporters.py"))).hexdigest()[:24]
+    for name in ("trace_stack.py", "trace_runtime.py", "trace_exporters.py", "stream_deltas.py", "streaming_transport.py"))).hexdigest()[:24]
 
 
 def now():
@@ -136,6 +142,9 @@ def audit(path):
     missing_executions = sum(row["event_id"] not in execution_ids for row in executions)
     if missing_executions:
         errors.append({"code": "missing_execution_io", "count": missing_executions})
+    deltas, _ = audit_deltas(Path(path).parent, rows.values())
+    if deltas["issues"]:
+        errors.append({"code": "missing_or_corrupt_stream_delta", **deltas["issues"]})
     streams = {}
     for request in requests:
         if not request.get("streaming"):
@@ -181,7 +190,7 @@ def audit(path):
     return {"events": len(rows), "duplicates": duplicates, "errors": errors,
             "completed": terminal and not open_spans, "open_spans": len(open_spans),
             "requests": len(requests), "responses": len(responses), "missing_bodies": len(missing_bodies),
-            "missing_execution_io": missing_executions, "streams": streams, "feedback": feedback}, rows
+            "missing_execution_io": missing_executions, "streams": streams, "stream_deltas": deltas, "feedback": feedback}, rows
 
 
 def http_json(url, timeout=2):

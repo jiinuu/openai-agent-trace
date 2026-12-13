@@ -12,7 +12,6 @@ from datetime import datetime, timezone
 import hashlib
 import json
 import os
-import re
 from pathlib import Path
 from threading import Event, Lock, Thread
 import sys
@@ -21,8 +20,11 @@ from uuid import uuid4
 
 if __package__:
     from .responses_logging import configure_response_logging
+    from .stream_deltas import CREDENTIAL, DELTA_FILE, LINKS, body_hash, describe
 else:
     from responses_logging import configure_response_logging
+    from stream_deltas import CREDENTIAL, DELTA_FILE, LINKS, body_hash, describe
+
 
 def json_digest(value):
     return hashlib.sha256(json.dumps(value, ensure_ascii=False, sort_keys=True,
@@ -74,9 +76,9 @@ class TraceLog:
 
     def _append(self, path, row):
         try:
-            with path.open("a", encoding="utf-8") as file:
+            with open(path, "a", encoding="utf-8", opener=lambda p, flags: os.open(p, flags, 0o600)) as file:
                 serialized = json.dumps(row, ensure_ascii=False, allow_nan=False)
-                serialized = re.sub(r"\b(?:sk-(?:proj-|svcacct-|admin-)?|ghp_|github_pat_|vcp_)[\w-]{16,}", "[REDACTED_CREDENTIAL]", serialized)
+                serialized = CREDENTIAL.sub("[REDACTED_CREDENTIAL]", serialized)
                 file.write(serialized + "\n")
             return True
         except (OSError, TypeError, ValueError) as error:
@@ -106,6 +108,17 @@ class TraceLog:
             self.failed_writes += 1
             self.emit("collector_health", component="body_serialization", status="degraded",
                       error_type=type(error).__name__, failed_writes=self.failed_writes)
+
+    def stream_delta(self, event_id, call_id, fields, delta):
+        """Private, append-only deltas. Public events contain indexes and lengths only."""
+        if delta is None or not event_id or self.path is None:
+            return
+        row = {name: fields[name] for name in LINKS if name in fields}
+        delta = CREDENTIAL.sub("[REDACTED_CREDENTIAL]", delta)
+        row.update(event_id=event_id, run_id=self.run_id, attempt_id=self.attempt_id,
+                   call_id=call_id, delta=delta, delta_sha256=body_hash(delta))
+        with self.lock:
+            self._append(self.path.with_name(DELTA_FILE), row)
 
     def execution_io(self, operation_id, **parts):
         if self.path is None or not operation_id:
@@ -291,7 +304,7 @@ STREAM_TERMINALS = {"response.completed", "response.incomplete", "response.faile
 
 def observe_stream(client, trace, call_id, params):
     terminal = None
-    terminal_type = None
+    terminal_type = response_id = failure = None
     count = 0
     started = previous = time.perf_counter_ns()
     try:
@@ -301,22 +314,29 @@ def observe_stream(client, trace, call_id, params):
                 received_at = datetime.now(timezone.utc).isoformat()
                 count += 1
                 observed_response = getattr(event, "response", None)
-                event_id = trace.emit("stream_receipt", call_id=call_id, sequence_number=getattr(event, "sequence_number", None),
-                           received_index=count, received_at=received_at, arrival_ns=received_ns-started, gap_ns=received_ns-previous,
-                           event_type=event.type, response_id=getattr(observed_response, "id", None),
-                           item_id=getattr(event, "item_id", None))
-                trace.json_body(event_id, event=event)
+                response_id = getattr(observed_response, "id", None) or response_id
+                fields, delta = describe(event)
+                fields.update(response_id=response_id, received_index=count, received_at=received_at,
+                              arrival_ns=received_ns-started, gap_ns=received_ns-previous)
+                event_id = trace.emit("stream_receipt", call_id=call_id, **fields)
+                if event_id:
+                    trace.stream_delta(event_id, call_id, fields, delta)
+                    trace.json_body(event_id, event=event)
                 previous = received_ns
                 if event.type in STREAM_TERMINALS:
                     terminal = observed_response
                     terminal_type = event.type
                     break
             http_response = stream.response
+        if terminal is None:
+            raise RuntimeError("Responses SSE ended without a terminal Response")
+    except BaseException as error:
+        failure = type(error).__name__
+        raise
     finally:
-        trace.emit("stream_end", call_id=call_id,
-                   status=terminal_type or "terminal_unobserved", received=count)
-    if terminal is None:
-        raise RuntimeError("Responses SSE ended without a terminal Response")
+        trace.emit("stream_end", call_id=call_id, response_id=response_id,
+                   status=terminal_type or "terminal_unobserved", received=count,
+                   stream_ns=time.perf_counter_ns()-started, error_type=failure)
     return terminal, http_response
 
 
@@ -338,9 +358,11 @@ def response_fields(response):
     }
 
 
-def call_responses(client, trace, call_id, *, raw=False, stream=False, platform_logs=True, **params):
+def call_responses(client, trace, call_id, *, raw=False, stream=True, platform_logs=True, **params):
     params = configure_response_logging(params, platform_logs=platform_logs)
     if trace.path is None:
+        if stream:
+            return observe_stream(client, trace, call_id, params)
         if raw:
             http_response = client.responses.with_raw_response.create(**params)
             return http_response.parse(), http_response
@@ -354,6 +376,7 @@ def call_responses(client, trace, call_id, *, raw=False, stream=False, platform_
                requested_summary=(params.get("reasoning") or {}).get("summary"), streaming=stream,
                offered_tool_count=len(params.get("tools") or []))
     recorded = {key: value for key, value in params.items() if key not in {"extra_headers", "api_key"}}
+    recorded["stream"] = stream
     trace.json_body(request_event, input=recorded)
     token = _active_call.set(call)
     request_params = {**params, "extra_headers": {**(params.get("extra_headers") or {}), "X-Client-Request-Id": call.client_id}}
@@ -368,7 +391,8 @@ def call_responses(client, trace, call_id, *, raw=False, stream=False, platform_
                 response = client.responses.create(**request_params)
                 http_response = None
             fields = response_fields(response)
-            request_id = getattr(response, "_request_id", None) or call.request_id
+            request_id = (getattr(response, "_request_id", None) or call.request_id
+                          or getattr(http_response, "headers", {}).get("x-request-id"))
             response_event = trace.emit("model_response", call_id=call_id, request_id=request_id, **fields)
             trace.json_body(response_event, output=response)
             outcome.update(status=response.status, response_id=response.id)

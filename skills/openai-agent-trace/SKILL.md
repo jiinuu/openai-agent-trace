@@ -2,7 +2,7 @@
 name: openai-agent-trace
 description: Instrument and verify an existing OpenAI agent's observable execution, including Responses Logs, local model/tool I/O, NeMo Relay, Agents SDK, and OpenTelemetry/Phoenix. Use for a working trace stack, missing logs, readable trace viewers, or replaying saved records. Does not recover private chain-of-thought.
 metadata:
-  version: "0.4.0"
+  version: "0.5.0"
 ---
 
 # OpenAI Agent Trace
@@ -19,7 +19,9 @@ Default to local capture at the existing model/execution boundaries. Installing 
 
 ## Choose the path
 
-For streaming on the reviewed V3 runner, add `--stream` to the launcher. This selects the SSE transport, records each complete event as it is read, and returns the terminal Response to the existing loop. It sets `stream=true` on the wire. A JSON-only transport needs this reader to handle streaming. See [the field guide](references/trace-fields.md) for arrival times, sequences, tokens and integrity references. The SDK helper also supports `stream=True`.
+**Stream new calls by default.** The synchronous SDK helper and reviewed V3 launcher send `stream=true` and return the terminal Response to the existing loop. Use `stream=False` or `--no-stream` for an explicitly non-streaming run. A custom JSON-only transport needs an SSE reader first. Inspect the real wire setting and report an override. Never generate a second response to fill a gap.
+
+Keep the returned official summary, output text (including code), Code Interpreter code and tool arguments/input in separate streams. The private `stream-deltas.jsonl` file stores the actual strings with their call, item, part, order and arrival time. See [the field guide](references/trace-fields.md). Keep the file and reconstructed text local by default. Use `python scripts/stream_deltas.py TRACE_DIR` to check counts without printing text. Use `--out NEW_PRIVATE.json` only for private inspection. A missing summary stays missing. Count summary parts and tokens from the final response once.
 
 | Starting point | Action |
 |---|---|
@@ -51,6 +53,7 @@ Use the actual agent's interpreter and entry points for instrumentation, and an 
 - Start with a synthetic model response and real harmless Python failure/recovery; this does not call a model. Remote metadata export needs the user's authorization and `--allow-openai-metadata` in the profile.
 - Verify Relay boundaries/parents, OTLP acknowledgement and Phoenix read-back, and SDK HTTP acknowledgement separately. OpenAI hosted UI rendering is a separate browser check. Check one existing stored response by ID instead of creating a new model request when possible.
 - Watchers project completed observations. They do not intercept arbitrary uninstrumented agents. Instrument both the API and executor and prove that request bodies, responses, code, stdout/stderr, and result-to-next-request links are actually present.
+- Inspect both the public receipt metadata and the matching private delta rows. Report missing, corrupt or duplicate rows and any interrupted stream. Never append a done event to the deltas or treat a generated code fragment as executed code.
 - Preserve the run/attempt/call/event hierarchy. Keep HTTP attempts and SSE receipts separate from model calls. Empty official summaries, absent native tool calls, and unavailable historical SSE are explicit states; never invent them.
 - Use semantic fields, role labels, code and stdout/stderr panels, and details on demand. Keep exact raw records available privately and paginate long logs without truncating them. Preserve original-language source text.
 - Save exporter receipts and collector heartbeat, provide an idempotent restart command, and check liveness in the real host context before restarting a process. Do not launch a second experiment to repair tracing.

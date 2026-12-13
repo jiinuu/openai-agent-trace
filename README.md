@@ -1,8 +1,9 @@
 # OpenAI Agent Trace
 
-**Extended skill 0.4.0:** The V3 launcher supports explicit `--stream`.
-It records SSE arrival times and server/client sequences, returns the terminal Response to the existing loop,
-and audits missing, duplicate and reversed events.
+**Extended skill 0.5.0** enables streaming by default for the Python SDK helper and the V3 launcher.
+Private `stream-deltas.jsonl` records contain official summary text, output text/code and tool input fragments.
+Run `python skills/openai-agent-trace/scripts/stream_deltas.py TRACE_DIR` to verify them offline.
+Use `stream=False` or `--no-stream` to reproduce a non-streaming run.
 See [field meanings](skills/openai-agent-trace/references/trace-fields.md) and
 [the real V3 casting verification](docs/verification/v3-stream-20261212.md).
 

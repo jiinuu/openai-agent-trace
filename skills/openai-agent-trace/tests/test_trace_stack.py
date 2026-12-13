@@ -31,7 +31,25 @@ class Client:
         self.calls.append(params)
         if self.error:
             raise self.error
-        return FakeResponse()
+        if not params.get("stream"):
+            return FakeResponse()
+
+        class Stream:
+            response = SimpleNamespace(headers={})
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_):
+                pass
+
+            def __iter__(self):
+                response = FakeResponse()
+                yield SimpleNamespace(type="response.completed", sequence_number=0, response=response,
+                                      model_dump=lambda **_: {"type": "response.completed", "sequence_number": 0,
+                                                              "response": response.model_dump()})
+
+        return Stream()
 
 
 class RuntimeTests(unittest.TestCase):
@@ -52,6 +70,7 @@ class RuntimeTests(unittest.TestCase):
         self.assertEqual(sent["model"], "unchanged-model")
         self.assertEqual(sent["reasoning"], {"effort": "low", "mode": "pro", "summary": "auto"})
         self.assertTrue(sent["store"])
+        self.assertTrue(sent["stream"])
         self.assertEqual(sent["extra_headers"]["X-User-Header"], "preserved")
         report, _ = audit(self.path)
         self.assertEqual(report["errors"], [])
