@@ -1,5 +1,7 @@
 # OpenAI Agent Trace
 
+[0.6.3 · Stream reader and Docker monitoring](references/host-observation.md)
+
 A host-neutral Agent Skill for Claude Code, Antigravity, Codex and compatible coding assistants to connect or audit observability in an existing OpenAI API application. It covers local events, Responses Logs, Agents SDK Traces, returned reasoning summaries, no-model replay, and failure-case handoffs. It does not replace the runner. Storage/summary policy changes are recorded explicitly.
 
 ## Use

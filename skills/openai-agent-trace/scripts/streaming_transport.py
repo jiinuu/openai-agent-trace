@@ -32,6 +32,60 @@ def frames(response):
     # EOF does not dispatch an unterminated SSE frame.
 
 
+def read_stream(response, timeout, record, *, started_ns=None):
+    """Read one open HTTP response without owning the POST, retry or budget policy.
+
+    The caller closes the response. record(kind, **values) receives provisional
+    events immediately and one end marker. Never concatenate deltas into output.
+    """
+    started = previous = time.perf_counter_ns() if started_ns is None else started_ns
+    count = 0
+    terminal_type = failure = response_id = None
+    try:
+        if response.headers.get_content_type() != "text/event-stream":
+            raise StreamProtocolError("Expected text/event-stream")
+        for frame in frames(response):
+            received_ns = time.perf_counter_ns()
+            received_at = datetime.now(timezone.utc).isoformat()
+            if (received_ns - started) / 1e9 > timeout:
+                raise TimeoutError("Streaming response exceeded the call timeout")
+            if frame == "[DONE]":
+                break
+            try:
+                event = json.loads(frame)
+            except ValueError:
+                raise StreamProtocolError("Invalid SSE JSON") from None
+            if not isinstance(event, dict) or not isinstance(event.get("type"), str):
+                raise StreamProtocolError("Missing SSE event type")
+            observed = event.get("response") or {}
+            if not isinstance(observed, dict):
+                raise StreamProtocolError("Invalid response object")
+            new_id = observed.get("id")
+            if response_id and new_id and response_id != new_id:
+                raise StreamProtocolError("SSE response identity changed")
+            response_id = new_id or response_id
+            count += 1
+            record("stream_receipt", event=event, response_id=response_id,
+                received_index=count, arrival_ns=received_ns-started, gap_ns=received_ns-previous,
+                received_at=received_at)
+            previous = received_ns
+            if event["type"] in TERMINALS:
+                terminal = observed
+                if not terminal.get("id") or not isinstance(terminal.get("output"), list):
+                    raise StreamProtocolError("Terminal Response missing id or output")
+                terminal_type = event["type"]
+                return terminal
+            if event["type"] == "error":
+                raise StreamProtocolError("SSE error event")
+        raise StreamProtocolError("SSE ended without a terminal Response")
+    except BaseException as error:
+        failure = type(error).__name__
+        raise
+    finally:
+        record("stream_end", received=count, status=terminal_type or "terminal_unobserved",
+               response_id=response_id, error_type=failure, stream_ns=time.perf_counter_ns()-started)
+
+
 class StreamingTransport:
     def __init__(self, key, endpoint, *, opener=None):
         self.key, self.endpoint = key, endpoint
@@ -51,47 +105,16 @@ class StreamingTransport:
         request = urllib.request.Request(self.endpoint, data=json.dumps(payload, allow_nan=False).encode(),
             headers={"Authorization": "Bearer " + self.key, "Content-Type": "application/json",
                      "Accept": "text/event-stream"}, method="POST")
-        started = previous = time.perf_counter_ns()
-        terminal, terminal_type, count, failure = None, None, 0, None
-        response_id = None
+        started = time.perf_counter_ns()
+        reading = False
+        failure = None
         try:
             with self.opener.open(request, timeout=timeout) as response:
                 self._record("http_response", http_status=response.status,
                              request_id=response.headers.get("x-request-id"),
                              headers_ns=time.perf_counter_ns() - started)
-                if response.headers.get_content_type() != "text/event-stream":
-                    raise StreamProtocolError("Expected text/event-stream")
-                for frame in frames(response):
-                    received_ns = time.perf_counter_ns()
-                    received_at = datetime.now(timezone.utc).isoformat()
-                    if (received_ns - started) / 1e9 > timeout:
-                        raise TimeoutError("Streaming response exceeded the call timeout")
-                    if frame == "[DONE]":
-                        break
-                    try:
-                        event = json.loads(frame)
-                    except ValueError:
-                        raise StreamProtocolError("Invalid SSE JSON") from None
-                    if not isinstance(event, dict) or not isinstance(event.get("type"), str):
-                        raise StreamProtocolError("Missing SSE event type")
-                    observed = event.get("response") or {}
-                    new_id = observed.get("id")
-                    if response_id and new_id and response_id != new_id:
-                        raise StreamProtocolError("SSE response identity changed")
-                    response_id = new_id or response_id
-                    count += 1
-                    self._record("stream_receipt", event=event, response_id=response_id,
-                        received_index=count, arrival_ns=received_ns-started, gap_ns=received_ns-previous,
-                        received_at=received_at)
-                    previous = received_ns
-                    if event["type"] in TERMINALS:
-                        terminal, terminal_type = observed, event["type"]
-                        if not terminal.get("id") or not isinstance(terminal.get("output"), list):
-                            raise StreamProtocolError("Terminal Response missing id or output")
-                        return terminal
-                    if event["type"] == "error":
-                        raise StreamProtocolError("SSE error event")
-            raise StreamProtocolError("SSE ended without a terminal Response")
+                reading = True
+                return read_stream(response, timeout, self._record, started_ns=started)
         except urllib.error.HTTPError as error:
             failure = "HTTPError"
             raise RuntimeError(f"Responses API HTTP {error.code}") from None
@@ -102,8 +125,9 @@ class StreamingTransport:
             failure = type(error).__name__
             raise
         finally:
-            self._record("stream_end", received=count, status=terminal_type or "terminal_unobserved",
-                response_id=response_id, error_type=failure, stream_ns=time.perf_counter_ns()-started)
+            if not reading:
+                self._record("stream_end", received=0, status="terminal_unobserved",
+                             response_id=None, error_type=failure, stream_ns=time.perf_counter_ns()-started)
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):

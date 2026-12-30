@@ -1,6 +1,13 @@
 # OpenAI Agent Trace
 
-**Extended skill 0.5.0** enables streaming by default for the Python SDK helper and the V3 launcher.
+**Extended skill 0.6.3** · [Integration guide](skills/openai-agent-trace/references/host-observation.md)
+
+- Read Responses streams from an existing HTTP request with no second POST.
+- Keep text, official summaries and tool arguments separate. Detect interrupted responses.
+- Trace Docker lifecycle events on the host for explicitly registered containers.
+- Distinguish Docker OOM events from requested cleanup and reconcile retained events after interruption.
+
+The Python SDK helper and V3 launcher still enable streaming by default.
 Private `stream-deltas.jsonl` records contain official summary text, output text/code and tool input fragments.
 Run `python skills/openai-agent-trace/scripts/stream_deltas.py TRACE_DIR` to verify them offline.
 Use `stream=False` or `--no-stream` to reproduce a non-streaming run.
