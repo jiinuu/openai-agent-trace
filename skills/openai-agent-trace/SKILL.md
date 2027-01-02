@@ -1,8 +1,10 @@
 ---
+
+For branching runs, use the [input and file trace guide](references/branch-trace.md). Opt in to scripts/file_access.py before execution. Use scripts/branch_trace.py to check first-input sections and link tool results to later requests. Keep file reads, repeated deliveries and semantic reuse distinct.
 name: openai-agent-trace
 description: Instrument and verify an existing OpenAI agent's observable execution, including Responses Logs, local model/tool I/O, NeMo Relay, Agents SDK, and OpenTelemetry/Phoenix. Use for a working trace stack, missing logs, readable trace viewers, or replaying saved records. Does not recover private chain-of-thought.
 metadata:
-  version: "0.6.3"
+  version: "0.6.5"
 ---
 
 # OpenAI Agent Trace

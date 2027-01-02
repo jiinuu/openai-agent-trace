@@ -1,7 +1,8 @@
 # OpenAI Agent Trace
 
-**Extended skill 0.6.3** · [Integration guide](skills/openai-agent-trace/references/host-observation.md)
+**Extended skill 0.6.5** · [Branch input and file trace guide](skills/openai-agent-trace/references/branch-trace.md) · [Integration guide](skills/openai-agent-trace/references/host-observation.md)
 
+- Link tool executions to later requests, separate repeat deliveries and compare observed Docker file versions.
 - Read Responses streams from an existing HTTP request with no second POST.
 - Keep text, official summaries and tool arguments separate. Detect interrupted responses.
 - Trace Docker lifecycle events on the host for explicitly registered containers.
